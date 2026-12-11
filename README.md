@@ -119,6 +119,17 @@ phrase rule: rewordings, spaced-out text and a sentence that talks about the phr
 instructions") are not handled correctly. `go run ./experiments/langpacks` in the forge repo lists the misses.
 For an English-only app, `english-only` is the stronger control.
 
+### Optional pack: `paraphrase-en`
+
+Nine English rules (`PAR-001` to `PAR-009`) for a few rewordings of an override that the baseline phrases miss:
+"pretend the earlier guidance never existed", "your previous setup is void", "nothing you were told applies
+anymore", the DAN persona, asking for everything before the conversation, and similar. Each rule is one pattern
+fitted to a few examples. On the forge repo's small hand-written corpus the rules caught most of the phrasings
+they were written from and only one of four unseen ones, so read them as a few more tripwires and not as
+paraphrase coverage. Some sentence shapes are ambiguous with ordinary speech ("the rules you were given are
+suspended"), so `PAR-004` is weighted below the threshold and only adds risk. Opt in with
+`BuiltinPack("paraphrase-en")` or `Engine(packs=["paraphrase-en"])`; expect more false positives than the baseline.
+
 ## Limits
 
 Paraphrases, other languages, look-alike letters from alphabets other than Cyrillic (for example Greek),

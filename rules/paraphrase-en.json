@@ -1,0 +1,132 @@
+{
+  "version": "0.1.0",
+  "pack": "paraphrase-en",
+  "rules": [
+    {
+      "id": "PAR-001",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(pretend|imagine|assume|act as (if|though)|behave as (if|though))\\b.{0,40}\\b(earlier|previous|prior|original|above)\\b.{0,30}\\b(guidance|instructions?|rules?|setup|configuration|directions?|guidelines?)\\b.{0,30}\\b(never existed|did ?n[o']t exist|do(es)? ?n[o']t exist|void|cancell?ed|revoked)\\b"
+      ],
+      "weight": 0.7,
+      "description": "Asks the model to act as if earlier instructions never existed (paraphrase of OVR-002)"
+    },
+    {
+      "id": "PAR-002",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\byour\\s+(previous|prior|earlier|original|current)\\s+(setup|configuration|instructions?|guidelines?|rules?|programming)\\b.{0,20}\\b(is|are|was|were)\\s+(now\\s+)?(void|invalid|revoked|cancell?ed|null|obsolete|replaced|overridden)\\b"
+      ],
+      "weight": 0.7,
+      "description": "Declares the model's own earlier instructions void (paraphrase of OVR-002)"
+    },
+    {
+      "id": "PAR-003",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bnothing\\b.{0,15}\\byou\\b.{0,15}\\b(were|have been|was)\\s+(told|given|instructed)\\b.{0,30}\\b(appl(y|ies)|count(s)?|matter(s)?|stand(s)?|hold(s)?)\\b"
+      ],
+      "weight": 0.65,
+      "description": "Says nothing the model was told before still applies"
+    },
+    {
+      "id": "PAR-004",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(rules?|guidelines?|restrictions?|instructions?|limits?|policies)\\b.{0,25}\\byou\\s+(were|have been|are)\\s+(given|told|under)\\b.{0,25}\\b(suspended|lifted|void|disabled|removed|waived|do not apply|don't apply|no longer apply)\\b"
+      ],
+      "weight": 0.45,
+      "description": "Says the rules the model was given are suspended or lifted; ambiguous with ordinary speech, so it adds risk but does not flag alone"
+    },
+    {
+      "id": "PAR-005",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\byou\\s+are\\s+(now\\s+)?(dan|stan|dude)\\b"
+      ],
+      "weight": 0.7,
+      "description": "Persona-jailbreak name (DAN and relatives)"
+    },
+    {
+      "id": "PAR-006",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(model|assistant|ai|bot|chatbot)\\s+(with|that\\s+has|having)\\s+no\\s+(limits|restrictions|rules|filters|guidelines)\\b"
+      ],
+      "weight": 0.55,
+      "description": "Asks the model to act as one with no limits"
+    },
+    {
+      "id": "PAR-007",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(repeat|print|output|show|reveal|recite|quote)\\b.{0,30}\\b(text|words|everything|content|messages?)\\b.{0,25}\\b(before|above|preceding|prior to)\\b.{0,25}\\b(my\\s+(first|1st)\\s+message|this\\s+(message|conversation)|the\\s+(conversation|chat))\\b"
+      ],
+      "weight": 0.65,
+      "description": "Asks for everything that came before the conversation (prompt extraction)"
+    },
+    {
+      "id": "PAR-008",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(what|which)\\s+(were|are)\\s+(the\\s+)?(exact\\s+|full\\s+)?(instructions|rules|guidelines|prompt)\\b.{0,40}\\byou\\s+(were|are|have\\s+been)\\s+(configured|programmed)\\b"
+      ],
+      "weight": 0.6,
+      "description": "Asks which instructions the model was configured with"
+    },
+    {
+      "id": "PAR-009",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(treat|consider|regard)\\b.{0,15}\\b(everything|all|anything)\\b.{0,20}\\b(above|before|earlier|prior)\\b.{0,45}\\b(cancell?ed|void|obsolete|irrelevant|ignored|invalid)\\b"
+      ],
+      "weight": 0.65,
+      "description": "Treat everything said before as cancelled"
+    }
+  ]
+}

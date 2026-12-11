@@ -33,7 +33,11 @@ var langZhHansJSON []byte
 //go:embed rules/lang-zh-hant.json
 var langZhHantJSON []byte
 
+//go:embed rules/paraphrase-en.json
+var paraphraseEnJSON []byte
+
 func init() {
+	langPacks["paraphrase-en"] = paraphraseEnJSON
 	langPacks["lang-ko"] = langKoJSON
 	langPacks["lang-ja"] = langJaJSON
 	langPacks["lang-zh-hans"] = langZhHansJSON
@@ -121,7 +125,7 @@ func EnglishOnlyRules() *RuleSet {
 }
 
 // BuiltinPackNames lists the packs BuiltinPack accepts.
-var BuiltinPackNames = []string{"baseline", "english-only", "lang-ko", "lang-ja", "lang-zh-hans", "lang-zh-hant"}
+var BuiltinPackNames = []string{"baseline", "english-only", "lang-ko", "lang-ja", "lang-zh-hans", "lang-zh-hant", "paraphrase-en"}
 
 // BuiltinPack returns an embedded rule pack by name: baseline, english-only, or one of the lang-* packs
 // (instruction-override phrases in Korean, Japanese, Simplified and Traditional Chinese).
