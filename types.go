@@ -43,6 +43,9 @@ type Match struct {
 	// Via records transforms applied before the match was found (e.g. "base64").
 	// Empty for a direct match.
 	Via []string `json:"via,omitempty"`
+	// Mention is set when an instruction-override match was recognised as a
+	// quoted or reported attack phrase and its Weight was scaled down.
+	Mention bool `json:"mention,omitempty"`
 }
 
 // ScanResult is the verdict for ScanPrompt.

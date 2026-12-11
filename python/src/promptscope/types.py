@@ -25,10 +25,12 @@ class Match:
     start: int
     end: int
     via: List[str] = field(default_factory=list)
+    mention: bool = False
 
     @classmethod
     def _from(cls, d: Dict[str, Any]) -> "Match":
-        return cls(d["rule_id"], d["category"], d["weight"], d["start"], d["end"], d.get("via") or [])
+        return cls(d["rule_id"], d["category"], d["weight"], d["start"], d["end"],
+                   d.get("via") or [], bool(d.get("mention")))
 
 
 def _matches(d: Dict[str, Any]) -> List[Match]:

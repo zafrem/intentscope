@@ -195,6 +195,7 @@ func (e *engine) ScanPrompt(prompt string) (ScanResult, error) {
 		return ScanResult{IsSafe: e.cfg.FailOpen, RiskScore: failScore(e.cfg.FailOpen)}, err
 	}
 	matches := e.collect(prompt, entryPrompt, true)
+	markMentions(prompt, matches)
 	s := score(matches)
 	return ScanResult{IsSafe: s < e.cfg.PromptThreshold, RiskScore: s, Matches: matches}, nil
 }
