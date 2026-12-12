@@ -62,6 +62,7 @@ with Engine() as engine:
     clean = engine.sanitize_context(chunk).sanitized_text
 ```
 
+Only the baseline rules run unless you name packs; `builtin_packs()` lists them.
 See [`python/README.md`](python/README.md). Match offsets there are byte offsets into the UTF-8 encoding.
 
 ## Rules

@@ -49,7 +49,8 @@ import (
 	"github.com/zafrem/promptscope"
 )
 
-const abiVersion = 2 // 2 added ps_engine_new_with_classifier and the classified/classifier_score result fields
+// 2 added ps_engine_new_with_classifier and the classified/classifier_score result fields; 3 added ps_builtin_packs.
+const abiVersion = 3
 
 var (
 	mu      sync.RWMutex
@@ -199,6 +200,14 @@ func buildConfig(raw string) (promptscope.Config, error) {
 
 //export ps_abi_version
 func ps_abi_version() C.int { return abiVersion }
+
+// ps_builtin_packs lists the pack names the "packs" config field accepts. The result is {"packs": [...]}.
+//
+//export ps_builtin_packs
+func ps_builtin_packs() (out *C.char) {
+	defer guard(&out)
+	return ok(map[string][]string{"packs": promptscope.BuiltinPackNames})
+}
 
 // ps_engine_new creates an engine with the embedded baseline rules plus any built-in packs named in config.
 // config is optional JSON (may be NULL). The result is {"handle": N}.

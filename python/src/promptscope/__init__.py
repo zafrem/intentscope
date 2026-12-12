@@ -1,6 +1,6 @@
 """Python bindings for the promptscope inspection engine."""
 
-from .engine import Engine
+from .engine import Engine, builtin_packs
 from .types import (
     InputTooLargeError,
     InvalidRulesError,
@@ -22,5 +22,6 @@ __all__ = [
     "SanitizeResult",
     "ScanResult",
     "Span",
+    "builtin_packs",
 ]
 __version__ = "0.1.0"

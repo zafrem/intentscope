@@ -1,7 +1,7 @@
 import ctypes
 import json
 import threading
-from typing import Any, Callable, Dict, Optional, Sequence, Union
+from typing import Any, Callable, Dict, List, Optional, Sequence, Union
 
 from . import _native
 from .types import (
@@ -47,6 +47,11 @@ def _make_classifier_callback(fn: Callable[[str], float]) -> Any:
     return _CLASSIFIER_FN(callback)
 
 
+def builtin_packs() -> List[str]:
+    """Names accepted by ``Engine(packs=...)``. ``"baseline"`` is always loaded."""
+    return _unwrap(_native.call("ps_builtin_packs"))["packs"]
+
+
 class Engine:
     """Prompt-injection and leakage scanner backed by the Go engine.
 
@@ -57,9 +62,9 @@ class Engine:
     error (for example ``input_too_large``). The exception's ``result`` holds
     the engine's verdict, which is the *unsafe* one unless ``fail_open=True``.
 
-    ``packs`` names optional built-in rule packs layered over the baseline. The only one is
-    ``"english-only"``, which flags Hangul, kana and Han characters in prompts. An unknown name
-    raises :class:`PromptscopeError` (``invalid_argument``).
+    ``packs`` names optional built-in rule packs layered over the baseline; :func:`builtin_packs` lists them. Without
+    it only the baseline runs. ``"english-only"`` is a language policy (it flags Hangul, kana and Han characters);
+    the others add detection rules. An unknown name raises :class:`PromptscopeError` (``invalid_argument``).
 
     ``classifier`` is an optional second stage: a function taking the (normalized) text and returning the
     probability in [0, 1] that it is an injection. It runs in :meth:`scan_prompt` on prompts the rules did not

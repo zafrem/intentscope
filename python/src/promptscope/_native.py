@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-ABI_VERSION = 2
+ABI_VERSION = 3
 
 _LIB_NAMES = {
     "win32": ("promptscope.dll",),
@@ -35,6 +35,7 @@ def _load() -> ctypes.CDLL:
     u64, vp, sz, ci = ctypes.c_uint64, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int
     sig = {
         "ps_abi_version": ([], ci),
+        "ps_builtin_packs": ([], vp),
         "ps_engine_new": ([vp, sz], vp),
         "ps_engine_new_with_classifier": ([vp, sz, vp], vp),
         "ps_engine_free": ([u64], None),
