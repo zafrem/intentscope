@@ -104,6 +104,7 @@ type scanner struct {
 	entry  entryPoint
 	limits Limits
 	budget int // decoded bytes still allowed
+	rot13  bool
 	out    []Match
 }
 
@@ -155,6 +156,7 @@ func (e *engine) collect(text string, entry entryPoint, normalizeInput bool) []M
 	sc := &scanner{
 		rules: e.rules.Load(), entry: entry, limits: e.cfg.Limits,
 		budget: e.cfg.Limits.MaxExpansion * len(text),
+		rot13:  e.cfg.DecodeROT13,
 	}
 	if !normalizeInput {
 		sc.match(text, selAll, func(s, e int) (int, int) { return s, e }, nil)
@@ -163,6 +165,7 @@ func (e *engine) collect(text string, entry entryPoint, normalizeInput bool) []M
 		n := normalize(text)
 		sc.match(n.preFold, selPreFold, n.resolvePreFold, nil)
 		sc.match(n.text, selNormalized, n.resolve, nil)
+		sc.scanVariants(n)
 		sc.scanDecoded(n.text, n.resolve, 0, nil)
 	}
 	out := sc.out

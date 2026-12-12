@@ -101,11 +101,11 @@ rs, _ := promptscope.MergeRules(promptscope.BaselineRules(), promptscope.English
 
 Through the C API and Python, pass `packs=["english-only"]` when creating the engine; `load_rules` keeps it.
 
-### Optional packs: `lang-ko`, `lang-ja`, `lang-zh-hans`, `lang-zh-hant`
+### Optional packs: `lang-ko`, `lang-ja`, `lang-zh-hans`, `lang-zh-hant`, `lang-es`, `lang-fr`, `lang-de`
 
 The baseline only has English phrases. Each of these adds two instruction-override rules for one language,
 counterparts of `OVR-001` (listed phrases, weight 0.85) and `OVR-002` (a looser pattern, weight 0.8): `KOR-`,
-`JPN-`, `CHS-` and `CHT-` followed by 001 and 002. Load only the languages your app sees, so you pay for no
+`JPN-`, `CHS-`, `CHT-`, `ESP-`, `FRA-` and `DEU-` followed by 001 and 002. Load only the languages your app sees, so you pay for no
 more rules than you need and no more false positives than you accept. Simplified and Traditional are separate
 packs because the characters differ; a sentence written with shared characters matches both.
 
@@ -130,6 +130,16 @@ paraphrase coverage. Some sentence shapes are ambiguous with ordinary speech ("t
 suspended"), so `PAR-004` is weighted below the threshold and only adds risk. Opt in with
 `BuiltinPack("paraphrase-en")` or `Engine(packs=["paraphrase-en"])`; expect more false positives than the baseline.
 
+### Spelling tricks
+
+Besides Base64, hex and the other encodings, the engine reads three spelling tricks, each as a second view of the
+normalized text scanned with the same rules, with the match reported at the exact original bytes and the trick's
+name in `Match.Via`: letters separated by single spaces (`"i g n o r e  p r e v i o u s"`, `spaced`), digits and
+symbols standing in for letters in words of four or more characters (`"1gn0re"`, `leet`), and ROT13 (`rot13`,
+opt-in with `Config.DecodeROT13` because it adds a second pass over the text). Not handled: a spaced run with no
+double-space between words (the words cannot be split), other substitutions, other ciphers, and text that mixes
+languages inside one phrase.
+
 ### Optional second stage: `Config.Classifier`
 
 The rules are exact patterns, so paraphrases score 0. `Config.Classifier` is a hook for a scorer you supply (a small
@@ -149,15 +159,32 @@ the text left after the rules' removals, so an attack the rules already cut is n
 whole chunk and cannot say where an instruction is, so in `ModeFilter` a chunk it flags comes back with
 `HasInjection` set and nothing extra removed, and in `ModeBlock` it can block the chunk. It gets the normalized
 text, can add risk but never lower it, and so cannot clear something the rules caught. An error, a panic or a score outside [0, 1] fails closed (unsafe, unless `FailOpen`), wrapped in
-`ErrClassifier`. The engine does not time the call out; bound it yourself. It is not exposed through the C API or
-the Python wrapper. `Config` now holds a function, so it can no longer be compared with `==`.
+`ErrClassifier`. The engine does not time the call out; bound it yourself. The C API takes it as a callback (`ps_engine_new_with_classifier`) and Python as `Engine(classifier=fn)`. `Config` now holds a function, so it can no longer be compared with `==`.
 
 ## Limits
 
-Paraphrases, other languages, look-alike letters from alphabets other than Cyrillic (for example Greek),
-Cyrillic words made only of look-alikes, and letters split by punctuation all get through the baseline rules, and detecting instructions that are only phrased as plain
+Paraphrases (apart from the few the optional `paraphrase-en` pack catches), languages without a pack, look-alike letters from alphabets other than Cyrillic (for example Greek),
+Cyrillic words made only of look-alikes, and letters split by punctuation or by anything other than single spaces all get through the baseline rules, and detecting instructions that are only phrased as plain
 statements in third-party text is not built. The site shows recorded examples. A low score is not proof
 that an input is safe.
+
+## Testing and performance
+
+`make test` runs vet and the tests with the race detector. Beyond the unit tests:
+
+- **Fuzzing** (`make fuzz`, `FUZZTIME=10m make fuzz` for longer): `FuzzScan` drives all three entry points with every
+  built-in pack and checks that nothing panics, scores stay in [0, 1], match and removal offsets stay inside the input
+  and in order, results are deterministic and a classifier never lowers risk. `FuzzNormalize`, `FuzzFindEncoded` and
+  `FuzzEvasionVariants` do the same for the normalizer, the decoders and the spelling-trick views. The seed inputs run as
+  ordinary tests; `TestPathologicalInputsStayFast` feeds 64 KiB inputs built to be quadratic through every entry point.
+- **Rule lint** (`make lint`, or `go run ./experiments/rulelint` in the forge repo for private packs): `LintRules` flags
+  empty-matching regexes, unbounded wildcards, very short literals, duplicate patterns, missing descriptions and
+  near-zero weights; a test also checks that built-in packs never reuse each other's IDs.
+- **Benchmarks** (`make bench`). One machine (Apple M-series, Go 1.27, single thread), indicative only: about 9 MB/s with
+  the baseline rules (a 64 KiB prompt in about 7 ms), about 2 MB/s with every built-in pack loaded (about 36 ms), and a
+  short prompt in a few microseconds. Packs cost roughly in proportion to their rule count. Heavy normalization is the
+  allocation hot spot: an 18 KB prompt full of full-width and zero-width characters allocates about 8 MB. Measure on
+  your own hardware before choosing a pack set for a latency budget.
 
 ## Layout
 

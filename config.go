@@ -40,6 +40,11 @@ type Config struct {
 	SanitizeMode SanitizeMode
 	Limits       Limits
 
+	// DecodeROT13 also scans the ROT13 reading of every prompt and chunk, for attacks written as "Vtaber cerivbhf
+	// vafgehpgvbaf". It is off by default because it adds a second full pass over the text. The other spelling
+	// tricks handled by the engine (letters separated by spaces, digits standing in for letters) are always on.
+	DecodeROT13 bool
+
 	// FailOpen makes a scan that returns an error report the safe verdict.
 	// By default the verdict returned alongside an error is the unsafe one.
 	FailOpen bool

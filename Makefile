@@ -8,11 +8,25 @@ else
 LIB := libpromptscope.so
 endif
 
-.PHONY: test lib python-test wheel clean
+.PHONY: test lib python-test wheel clean fuzz bench lint
 
 test:
 	go vet ./...
 	go test -race ./...
+
+# FUZZTIME bounds each target; run longer (FUZZTIME=10m) before a release or after touching decode/normalize/evasion.
+FUZZTIME ?= 30s
+fuzz:
+	@for f in FuzzScan FuzzNormalize FuzzFindEncoded FuzzEvasionVariants; do \
+		echo "== $$f"; go test -run '^$$' -fuzz "^$$f$$" -fuzztime $(FUZZTIME) . || exit 1; \
+	done
+
+bench:
+	go test -run '^$$' -bench . -benchmem .
+
+# Lints every built-in pack (see LintRules); the same check runs in `go test`.
+lint:
+	go test -run 'Lint|DoNotCollide' .
 
 lib:
 	mkdir -p $(NATIVE)

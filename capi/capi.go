@@ -12,6 +12,15 @@
 // error (unsafe by default; safe with fail_open). Error codes: input_too_large,
 // invalid_rules, no_rules, invalid_handle, invalid_argument, internal.
 //
+// ps_engine_new_with_classifier additionally takes a C callback that scores text for the engine's optional
+// second stage (promptscope.Config.Classifier):
+//
+//	double classify(const char *text, size_t len, int *err);
+//
+// It returns the probability in [0, 1] that the text is an injection and sets *err non-zero on failure. It may be
+// called from any thread, concurrently, and must stay valid until ps_engine_free. Failures fail closed (code
+// classifier_failed).
+//
 // Text is passed as pointer and byte length, so it may contain NUL bytes.
 // Engine handles are non-zero integers; 0 is never a valid handle.
 package main
@@ -19,6 +28,13 @@ package main
 /*
 #include <stdint.h>
 #include <stdlib.h>
+
+typedef double (*ps_classifier_fn)(const char *text, size_t len, int *err);
+
+// cgo cannot call a C function pointer directly.
+static inline double ps_call_classifier(ps_classifier_fn f, const char *text, size_t len, int *err) {
+	return f(text, len, err);
+}
 */
 import "C"
 
@@ -33,7 +49,7 @@ import (
 	"github.com/zafrem/promptscope"
 )
 
-const abiVersion = 1
+const abiVersion = 2 // 2 added ps_engine_new_with_classifier and the classified/classifier_score result fields
 
 var (
 	mu      sync.RWMutex
@@ -48,6 +64,7 @@ type configJSON struct {
 	LeakThreshold    float64  `json:"leak_threshold"`
 	SanitizeMode     string   `json:"sanitize_mode"` // "filter" (default) or "block"
 	FailOpen         bool     `json:"fail_open"`
+	DecodeROT13      bool     `json:"decode_rot13"`
 	Packs            []string `json:"packs"` // built-in packs on top of the baseline, e.g. "english-only"
 	Limits           struct {
 		MaxInputBytes   int `json:"max_input_bytes"`
@@ -90,6 +107,8 @@ func errCode(err error) string {
 		return "invalid_rules"
 	case errors.Is(err, promptscope.ErrNoRules):
 		return "no_rules"
+	case errors.Is(err, promptscope.ErrClassifier):
+		return "classifier_failed"
 	}
 	return "internal"
 }
@@ -159,6 +178,7 @@ func buildConfig(raw string) (promptscope.Config, error) {
 		ContextThreshold: c.ContextThreshold,
 		LeakThreshold:    c.LeakThreshold,
 		FailOpen:         c.FailOpen,
+		DecodeROT13:      c.DecodeROT13,
 		Limits: promptscope.Limits{
 			MaxInputBytes:   c.Limits.MaxInputBytes,
 			MaxDecodeDepth:  c.Limits.MaxDecodeDepth,
@@ -186,11 +206,43 @@ func ps_abi_version() C.int { return abiVersion }
 //export ps_engine_new
 func ps_engine_new(config *C.char, configLen C.size_t) (out *C.char) {
 	defer guard(&out)
+	return newEngine(config, configLen, nil)
+}
+
+// ps_engine_new_with_classifier is ps_engine_new plus a second-stage classifier callback (see the package comment).
+// A NULL callback is the same as ps_engine_new.
+//
+//export ps_engine_new_with_classifier
+func ps_engine_new_with_classifier(config *C.char, configLen C.size_t, classifier unsafe.Pointer) (out *C.char) {
+	defer guard(&out)
+	if classifier == nil {
+		return newEngine(config, configLen, nil)
+	}
+	return newEngine(config, configLen, wrapClassifier(C.ps_classifier_fn(classifier)))
+}
+
+// wrapClassifier adapts a C callback to promptscope.Classifier. The text is copied into C memory for the call, so
+// the callback never sees Go memory and cannot keep a pointer into it.
+func wrapClassifier(fn C.ps_classifier_fn) promptscope.Classifier {
+	return func(text string) (float64, error) {
+		cs := C.CString(text) // keeps embedded NULs; the length is passed separately
+		defer C.free(unsafe.Pointer(cs))
+		var cerr C.int
+		p := float64(C.ps_call_classifier(fn, cs, C.size_t(len(text)), &cerr))
+		if cerr != 0 {
+			return 0, errors.New("classifier callback reported an error")
+		}
+		return p, nil
+	}
+}
+
+func newEngine(config *C.char, configLen C.size_t, cls promptscope.Classifier) *C.char {
 	raw := goString(config, configLen)
 	cfg, err := buildConfig(raw)
 	if err != nil {
 		return fail("invalid_argument", err, nil)
 	}
+	cfg.Classifier = cls
 	c, _ := decodeConfig(raw) // already validated by buildConfig
 	rules, err := buildRules(c.Packs)
 	if err != nil {

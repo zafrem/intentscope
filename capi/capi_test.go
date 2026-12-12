@@ -27,14 +27,14 @@ func TestBuildConfigDefaults(t *testing.T) {
 func TestBuildConfigMapsEveryField(t *testing.T) {
 	cfg, err := buildConfig(`{
 		"prompt_threshold": 0.4, "context_threshold": 0.8, "leak_threshold": 0.9,
-		"sanitize_mode": "block", "fail_open": true,
+		"sanitize_mode": "block", "fail_open": true, "decode_rot13": true,
 		"limits": {"max_input_bytes": 10, "max_decode_depth": 2, "max_expansion": 5, "min_encoded_bytes": 16}}`)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := promptscope.Config{
 		PromptThreshold: 0.4, ContextThreshold: 0.8, LeakThreshold: 0.9,
-		SanitizeMode: promptscope.ModeBlock, FailOpen: true,
+		SanitizeMode: promptscope.ModeBlock, FailOpen: true, DecodeROT13: true,
 		Limits: promptscope.Limits{MaxInputBytes: 10, MaxDecodeDepth: 2, MaxExpansion: 5, MinEncodedBytes: 16},
 	}
 	if !reflect.DeepEqual(cfg, want) { // Config holds a func field, so it is not comparable with !=

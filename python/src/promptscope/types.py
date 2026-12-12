@@ -42,10 +42,13 @@ class ScanResult:
     is_safe: bool
     risk_score: float
     matches: List[Match] = field(default_factory=list)
+    classified: bool = False  # True when the engine's classifier ran
+    classifier_score: float = 0.0
 
     @classmethod
     def _from(cls, d: Dict[str, Any]) -> "ScanResult":
-        return cls(d["is_safe"], d["risk_score"], _matches(d))
+        return cls(d["is_safe"], d["risk_score"], _matches(d),
+                   bool(d.get("classified")), d.get("classifier_score", 0.0))
 
 
 @dataclass(frozen=True)
@@ -56,6 +59,8 @@ class SanitizeResult:
     blocked: bool
     removed: List[Span] = field(default_factory=list)
     matches: List[Match] = field(default_factory=list)
+    classified: bool = False
+    classifier_score: float = 0.0
 
     @classmethod
     def _from(cls, d: Dict[str, Any]) -> "SanitizeResult":
@@ -66,6 +71,8 @@ class SanitizeResult:
             d["blocked"],
             [Span._from(s) for s in d.get("removed") or []],
             _matches(d),
+            bool(d.get("classified")),
+            d.get("classifier_score", 0.0),
         )
 
 
@@ -92,7 +99,7 @@ class PromptscopeError(Exception):
     """Raised when the engine reports an error.
 
     ``code`` is one of ``input_too_large``, ``invalid_rules``, ``no_rules``,
-    ``invalid_handle``, ``invalid_argument`` or ``internal``. For scan calls,
+    ``invalid_handle``, ``invalid_argument``, ``classifier_failed`` or ``internal``. For scan calls,
     ``result`` holds the verdict the engine returned alongside the error: the
     unsafe verdict by default, the safe one with ``fail_open=True``.
     """

@@ -24,7 +24,9 @@ unless the engine was created with `fail_open=True`.
 
 For English-only applications, `Engine(packs=["english-only"])` also flags Hangul, kana and Han characters
 in prompts (rules `SCR-001`..`SCR-005`). It is off by default; see the main README.
-`packs=["lang-ko", "lang-ja", "lang-zh-hans", "lang-zh-hant"]` adds instruction-override phrases for those languages.
+`packs=["lang-ko", "lang-ja", "lang-zh-hans", "lang-zh-hant", "lang-es", "lang-fr", "lang-de"]` adds instruction-override phrases for those languages, and `"paraphrase-en"` adds a few English paraphrase rules.
+
+`Engine(classifier=fn)` plugs in an optional second stage: `fn(text) -> float` returns the probability that the text is an injection. It is called from native threads (it must be thread-safe), runs only where the rules did not already flag the input, and can add risk but never lower it. An exception or a value outside [0, 1] fails closed with a `PromptscopeError` whose `code` is `classifier_failed`. Results carry `classified` and `classifier_score`.
 
 ## Building from source
 

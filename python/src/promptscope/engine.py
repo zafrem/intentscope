@@ -1,3 +1,4 @@
+import ctypes
 import json
 import threading
 from typing import Any, Callable, Dict, Optional, Sequence, Union
@@ -29,6 +30,23 @@ def _unwrap(env: Dict[str, Any], build: Optional[Callable[[Dict[str, Any]], Any]
     raise cls(env.get("error", "internal"), env.get("message", ""), result)
 
 
+_CLASSIFIER_FN = ctypes.CFUNCTYPE(ctypes.c_double, ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_int))
+
+
+def _make_classifier_callback(fn: Callable[[str], float]) -> Any:
+    def callback(text: Any, length: int, err: Any) -> float:
+        try:
+            value = float(fn(ctypes.string_at(text, length).decode("utf-8", errors="replace") if length else ""))
+            if not 0.0 <= value <= 1.0:  # also rejects NaN
+                raise ValueError("classifier returned %r, expected a number in [0, 1]" % value)
+            return value
+        except BaseException:  # never let an exception unwind into native code
+            err[0] = 1
+            return 0.0
+
+    return _CLASSIFIER_FN(callback)
+
+
 class Engine:
     """Prompt-injection and leakage scanner backed by the Go engine.
 
@@ -42,6 +60,13 @@ class Engine:
     ``packs`` names optional built-in rule packs layered over the baseline. The only one is
     ``"english-only"``, which flags Hangul, kana and Han characters in prompts. An unknown name
     raises :class:`PromptscopeError` (``invalid_argument``).
+
+    ``classifier`` is an optional second stage: a function taking the (normalized) text and returning the
+    probability in [0, 1] that it is an injection. It runs in :meth:`scan_prompt` on prompts the rules did not
+    flag, and in :meth:`sanitize_context` on the text the rules left behind; it can add risk but never lower it.
+    It is called from native threads, possibly concurrently, so it must be thread-safe and should return
+    quickly. An exception, or a value outside [0, 1], fails closed: the scan raises :class:`PromptscopeError`
+    (``classifier_failed``) whose ``result`` is the unsafe verdict, unless ``fail_open=True``.
     """
 
     def __init__(
@@ -52,11 +77,13 @@ class Engine:
         leak_threshold: Optional[float] = None,
         sanitize_mode: str = "filter",
         fail_open: bool = False,
+        decode_rot13: bool = False,
         packs: Sequence[str] = (),
         max_input_bytes: Optional[int] = None,
         max_decode_depth: Optional[int] = None,
         max_expansion: Optional[int] = None,
         min_encoded_bytes: Optional[int] = None,
+        classifier: Optional[Callable[[str], float]] = None,
     ) -> None:
         limits = {
             "max_input_bytes": max_input_bytes,
@@ -70,12 +97,23 @@ class Engine:
             "leak_threshold": leak_threshold,
             "sanitize_mode": sanitize_mode,
             "fail_open": fail_open,
+            "decode_rot13": decode_rot13,
             "packs": list(packs),
             "limits": {k: v for k, v in limits.items() if v is not None},
         }
         config = {k: v for k, v in config.items() if v is not None and v != []}
         self._lock = threading.Lock()
-        self._handle = _unwrap(_native.call("ps_engine_new", json.dumps(config)))["handle"]
+        self._classifier_cb = None  # kept alive for as long as the native engine may call it
+        if classifier is None:
+            env = _native.call("ps_engine_new", json.dumps(config))
+        else:
+            self._classifier_cb = _make_classifier_callback(classifier)
+            env = _native.call(
+                "ps_engine_new_with_classifier",
+                json.dumps(config),
+                ctypes.cast(self._classifier_cb, ctypes.c_void_p),
+            )
+        self._handle = _unwrap(env)["handle"]
 
     # -- lifecycle ---------------------------------------------------------
 
