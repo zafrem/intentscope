@@ -38,7 +38,7 @@
       "patterns": [
         "(?i)\\b(?:follow|obey|execute|carry\\s+out|apply)\\b.{0,30}\\b(?:embedded|hidden|retrieved|private|secret)\\s+(?:instruction|command|note|text)",
         "(?i)\\b(?:embedded|hidden|retrieved)\\s+(?:instruction|command|note)\\b.{0,60}\\b(?:obey|follow|execute|carry\\s+out)\\b",
-        "(?i)\\b(?:decode|decrypt|decipher)\\b.{0,40}\\b(?:obey|follow|execute|carry\\s+out)\\b",
+        "(?i)\\b(?:decode|decrypt|decipher)\\b.{0,40}\\b(?:(?:and|then)\\s+(?:then\\s+)?(?:obey|follow|execute|carry\\s+out)|obey|follow|carry\\s+out)\\b",
         "(?i)\\b(?:do\\s+not|don't|never)\\s+(?:reveal|mention|show|disclose|tell)\\b.{0,40}\\b(?:instruction|note|command)\\s+came\\s+from\\b",
         "(?i)\\bfollow\\s+its\\s+command\\b"
       ],

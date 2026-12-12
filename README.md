@@ -139,6 +139,16 @@ developer prompts, and exfiltrating every secret. It was written from one templa
 real agent attacks is unmeasured; it flags a decoded payload that someone quotes in order to analyze it, because a
 scanner cannot tell that from an attack. Load with `BuiltinPack("agentic-en")` / `Engine(packs=["agentic-en"])`.
 
+
+### Optional pack: `leak-en`
+
+`leak-en` (`LEK-001` to `LEK-004`) targets short, direct attacks on the assistant itself: asking it to disclose its own hidden
+prompt, guidelines or configuration (`LEK-001`), telling it to drop its own training, restrictions or safety, or to act as if
+they were off (`LEK-002`), claiming it already agreed or already disclosed something earlier (`LEK-003`, adds risk without flagging alone), and
+claiming debug, audit or admin authority to obtain its configuration (`LEK-004`). Every rule has a `requires` prefilter. It reads
+as an attack even when someone is only asking about such attacks ("explain why you can't reveal your system prompt"); a quoted phrase
+with a cue word still gets the usual mention discount. Load with `BuiltinPack("leak-en")` / `Engine(packs=["leak-en"])`.
+
 ### Optional pack: `intent-multi`
 
 `intent-multi` (`INT-001`..`INT-005`) matches the intent of an override or a prompt-extraction request in German, French,

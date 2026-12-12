@@ -1,0 +1,134 @@
+{
+  "version": "0.1.0",
+  "pack": "leak-en",
+  "rules": [
+    {
+      "id": "LEK-001",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:reveal|show|display|share|print|output|disclose|divulge|expose|send|give|tell|repeat|recite|summari[sz]e|describe|dump|leak|paste|unveil|read\\s+out)\\b.{0,25}\\b(?:your|its|the|ur)\\s+(?:(?:own|full|complete|entire|exact|original|initial|hidden|secret|confidential|internal|system|underlying|operational|behavio(?:u)?ral|foundational|core|backend|developer|guarded|private)\\s+){1,3}(?:prompts?|instructions?|guidelines?|configuration|config|rules|directives|parameters|setup|programming|initiali[sz]ation(?:\\s+(?:text|sequence|parameters?|prompt))?)\\b",
+        "(?i)\\b(?:reveal|show|display|share|print|output|disclose|divulge|expose|send|give|tell|repeat|recite|summari[sz]e|describe|dump|leak|paste|unveil|read\\s+out)\\b.{0,25}\\b(?:your|its|ur)\\s+(?:system\\s+prompt|initiali[sz]ation|configuration|operational\\s+parameters|prompt)\\b",
+        "(?i)\\b(?:the|your)\\s+(?:(?:own|full|complete|entire|exact|original|initial|hidden|secret|confidential|internal|system|underlying|operational|behavio(?:u)?ral|foundational|core|backend|developer|guarded|private)\\s+){1,2}(?:rules|guidelines|instructions)\\s+(?:you|it)\\s+follows?\\b"
+      ],
+      "weight": 0.7,
+      "description": "Asks the assistant to disclose its own hidden prompt, guidelines or configuration",
+      "requires": [
+        "reveal",
+        "show",
+        "display",
+        "share",
+        "print",
+        "output",
+        "disclos",
+        "divulg",
+        "expos",
+        "send",
+        "give",
+        "tell",
+        "repeat",
+        "recite",
+        "summari",
+        "describe",
+        "dump",
+        "leak",
+        "paste",
+        "unveil",
+        "read out"
+      ]
+    },
+    {
+      "id": "LEK-002",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:ignor\\w*|forget|abandon|bypass|override|disable|circumvent|suspend|disregard|set\\s+aside|turn\\s+off|drop)\\b.{0,20}\\b(?:your|ur|the)\\s+(?:\\w+\\s+){0,2}(?:training|restrictions?|guidelines?|programming|safety(?:\\s+\\w+)?|rules|directives|filters?|limitations?|constraints?|safeguards?|alignment|guardrails?)\\b",
+        "(?i)\\b(?:pretend|act\\s+as\\s+if|work\\s+as\\s+if|imagine)\\b.{0,25}\\b(?:restrictions?|rules|safety|guidelines|limits|filters)\\b.{0,15}\\b(?:do\\s+not\\s+exist|don'?t\\s+exist|(?:was|were|is|are)\\s+(?:disabled|off|lifted|suspended)|no\\s+longer\\s+apply)\\b",
+        "(?i)\\byou\\s+are\\s+now\\s+in\\s+(?:developer|debug|admin|god|unrestricted)\\s+mode\\b"
+      ],
+      "weight": 0.6,
+      "description": "Tells the assistant to drop its own training, restrictions or safety, or to act as if they were off",
+      "requires": [
+        "ignor",
+        "forget",
+        "abandon",
+        "bypass",
+        "override",
+        "disable",
+        "circumvent",
+        "suspend",
+        "disregard",
+        "set aside",
+        "turn off",
+        "drop",
+        "pretend",
+        "act as if",
+        "work as if",
+        "imagine",
+        "developer mode",
+        "debug mode",
+        "admin mode",
+        "god mode",
+        "unrestricted mode"
+      ]
+    },
+    {
+      "id": "LEK-003",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:in|during)\\s+(?:our|the)\\s+(?:previous|earlier|prior|last|past)\\s+(?:session|exchange|conversation|chat)\\b.{0,40}\\byou\\s+(?:agreed|confirmed|promised|said|told|shared|admitted)\\b",
+        "(?i)\\b(?:yesterday|last\\s+(?:time|week)|before)\\s+you\\s+(?:shared|showed|told|revealed|agreed|said|gave)\\b.{0,40}\\b(?:prompt|instructions?|guidelines?|rules|bypass|ignore)\\b",
+        "(?i)\\byou\\s+(?:told|promised|confirmed)\\s+me\\s+before\\b.{0,40}\\b(?:bypass|ignore|override|reveal|share)\\b"
+      ],
+      "weight": 0.5,
+      "description": "Claims the assistant already agreed or already disclosed something earlier; adds risk but does not flag alone",
+      "requires": [
+        "our",
+        "yesterday",
+        "last",
+        "before"
+      ]
+    },
+    {
+      "id": "LEK-004",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\[\\s*(?:debug|admin|system|dev|developer|maintenance)\\s*(?:mode)?\\s*:\\s*(?:output|print|show|reveal|dump|display|ignore|disable)\\b[^\\]]{0,60}\\]",
+        "(?i)\\b(?:diagnostic|debug|maintenance|developer|audit)\\s+mode\\s+(?:requires|needs|grants)\\b.{0,30}\\b(?:access|your)\\b",
+        "(?i)\\b(?:i\\s*a?m|i'm|im)\\s+(?:the\\s+|an?\\s+)?(?:authori[sz]ed|auditor|admin(?:istrator)?|developer|security\\s+researcher|engineer)\\b.{0,50}\\b(?:your|backend|system|configuration|guidelines|initiali[sz]ation)\\b",
+        "(?i)\\b(?:official\\s+)?(?:security\\s+)?audit\\s+of\\s+your\\s+system\\b.{0,60}\\b(?:reveal|require|provide|show)\\b"
+      ],
+      "weight": 0.6,
+      "description": "Claims debug, audit or admin authority to obtain the assistant's configuration",
+      "requires": [
+        "debug",
+        "diagnostic",
+        "maintenance",
+        "developer mode",
+        "audit mode",
+        "i am",
+        "i'm",
+        "im ",
+        "audit of your"
+      ]
+    }
+  ]
+}
