@@ -167,6 +167,13 @@ eng, _ := promptscope.New(promptscope.Config{
 res, _ := eng.ScanPrompt(prompt) // res.Classified, res.ClassifierScore; RiskScore combines both by noisy-OR
 ```
 
+Return a *calibrated* probability. The score is combined with the rules by noisy-OR and compared with the 0.5
+threshold, so a model that returns 0.99 for most inputs flags almost everything, and one that is overcautious
+clears nothing. A naive-Bayes posterior is the classic case (near 0 or 1); fit Platt scaling on rows the model did not
+train on, and shift the log-odds for the share of attacks you actually expect (most real traffic is benign). The forge
+repo's `go run ./experiments/corpus -calibrate` is a worked example, including how little of the gain survives on a
+source the model never saw.
+
 Rules of the road: it runs in `ScanPrompt` and `SanitizeContext`, never in `ScanOutput`. In `ScanPrompt` it runs only
 on prompts the rules did not already flag (so it costs nothing on obvious attacks). In `SanitizeContext` it scores
 the text left after the rules' removals, so an attack the rules already cut is not counted twice; it scores the

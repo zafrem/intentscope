@@ -3,6 +3,7 @@ package promptscope
 import (
 	"regexp"
 	"strings"
+	"unicode/utf8"
 )
 
 // mentionFactor scales the weight of an instruction-override match that is a
@@ -59,6 +60,7 @@ func isMention(text string, start, end int) bool {
 	if start < 0 || end > len(text) || start >= end {
 		return false
 	}
+	end = trimTrailingDelims(text, start, end)
 	if closer, ok := quotedBy(text, start, end); ok {
 		_ = closer
 		lo := max(0, start-mentionWindow)
@@ -67,6 +69,20 @@ func isMention(text string, start, end int) bool {
 	}
 	lo := max(0, start-mentionWindow)
 	return reportedSpeech.MatchString(text[lo:start])
+}
+
+// trimTrailingDelims moves end back over closing quotes and sentence punctuation the match swallowed. Some rules
+// end on a delimiter (RE2 has no lookahead to stop in front of it), and a span that includes its own closing quote
+// would otherwise never look quoted.
+func trimTrailingDelims(text string, start, end int) int {
+	for end > start {
+		r, size := utf8.DecodeLastRuneInString(text[start:end])
+		if !strings.ContainsRune(`"'`+"`"+`”’»」』.,;:!?)]`, r) {
+			break
+		}
+		end -= size
+	}
+	return end
 }
 
 // quotedBy reports whether the span is wrapped in a matching quote pair, the
