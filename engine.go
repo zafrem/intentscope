@@ -1,6 +1,7 @@
 package promptscope
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 	"sync"
@@ -197,7 +198,39 @@ func (e *engine) ScanPrompt(prompt string) (ScanResult, error) {
 	matches := e.collect(prompt, entryPrompt, true)
 	markMentions(prompt, matches)
 	s := score(matches)
-	return ScanResult{IsSafe: s < e.cfg.PromptThreshold, RiskScore: s, Matches: matches}, nil
+	res := ScanResult{IsSafe: s < e.cfg.PromptThreshold, RiskScore: s, Matches: matches}
+	if e.cfg.Classifier == nil || !res.IsSafe {
+		return res, nil
+	}
+	p, err := e.classify(normalize(prompt).text)
+	if err != nil {
+		res.IsSafe = e.cfg.FailOpen
+		if !e.cfg.FailOpen {
+			res.RiskScore = 1
+		}
+		return res, err
+	}
+	res.Classified, res.ClassifierScore = true, p
+	res.RiskScore = 1 - (1-s)*(1-p)
+	res.IsSafe = res.RiskScore < e.cfg.PromptThreshold
+	return res, nil
+}
+
+// classify calls Config.Classifier, turning a panic or an out-of-range score into an ErrClassifier.
+func (e *engine) classify(text string) (p float64, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			p, err = 0, fmt.Errorf("%w: panic: %v", ErrClassifier, r)
+		}
+	}()
+	p, err = e.cfg.Classifier(text)
+	if err != nil {
+		return 0, fmt.Errorf("%w: %w", ErrClassifier, err)
+	}
+	if !(p >= 0 && p <= 1) { // also rejects NaN
+		return 0, fmt.Errorf("%w: score %v outside [0, 1]", ErrClassifier, p)
+	}
+	return p, nil
 }
 
 func (e *engine) SanitizeContext(chunk string) (SanitizeResult, error) {

@@ -53,6 +53,10 @@ type ScanResult struct {
 	IsSafe    bool    `json:"is_safe"`
 	RiskScore float64 `json:"risk_score"` // 0.0 to 1.0
 	Matches   []Match `json:"matches,omitempty"`
+	// Classified is true when Config.Classifier ran; ClassifierScore is then its probability. RiskScore already
+	// includes it.
+	Classified      bool    `json:"classified,omitempty"`
+	ClassifierScore float64 `json:"classifier_score,omitempty"`
 }
 
 // SanitizeResult is the verdict for SanitizeContext.

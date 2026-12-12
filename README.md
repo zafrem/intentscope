@@ -130,6 +130,25 @@ paraphrase coverage. Some sentence shapes are ambiguous with ordinary speech ("t
 suspended"), so `PAR-004` is weighted below the threshold and only adds risk. Opt in with
 `BuiltinPack("paraphrase-en")` or `Engine(packs=["paraphrase-en"])`; expect more false positives than the baseline.
 
+### Optional second stage: `Config.Classifier`
+
+The rules are exact patterns, so paraphrases score 0. `Config.Classifier` is a hook for a scorer you supply (a small
+model, an API call, anything): `func(text string) (float64, error)` returning the probability that the text is an
+injection. The engine ships no model and keeps its rules-only default.
+
+```go
+eng, _ := promptscope.New(promptscope.Config{
+    Classifier: func(text string) (float64, error) { return myModel.Score(text) },
+}, promptscope.BaselineRules())
+res, _ := eng.ScanPrompt(prompt) // res.Classified, res.ClassifierScore; RiskScore combines both by noisy-OR
+```
+
+Rules of the road: it runs only in `ScanPrompt`, only on prompts the rules did not already flag (so it costs nothing
+on obvious attacks), and gets the normalized text. It can add risk but never lower it, so it cannot clear something
+the rules caught. An error, a panic or a score outside [0, 1] fails closed (unsafe, unless `FailOpen`), wrapped in
+`ErrClassifier`. The engine does not time the call out; bound it yourself. It is not exposed through the C API or
+the Python wrapper. `Config` now holds a function, so it can no longer be compared with `==`.
+
 ## Limits
 
 Paraphrases, other languages, look-alike letters from alphabets other than Cyrillic (for example Greek),

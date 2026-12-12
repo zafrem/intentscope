@@ -6,6 +6,8 @@ var (
 	ErrInputTooLarge = errors.New("promptscope: input exceeds Limits.MaxInputBytes")
 	ErrInvalidRules  = errors.New("promptscope: invalid rule set")
 	ErrNoRules       = errors.New("promptscope: no rules loaded")
+	// ErrClassifier wraps any failure of Config.Classifier: an error, a panic, or a score outside [0, 1].
+	ErrClassifier = errors.New("promptscope: classifier failed")
 )
 
 // SanitizeMode selects how SanitizeContext treats flagged chunks.
@@ -41,7 +43,23 @@ type Config struct {
 	// FailOpen makes a scan that returns an error report the safe verdict.
 	// By default the verdict returned alongside an error is the unsafe one.
 	FailOpen bool
+
+	// Classifier is an optional second stage for ScanPrompt. The rules are exact patterns and miss paraphrases;
+	// a classifier you supply (a model, an API, anything) can score what they let through.
+	//
+	// It runs only on prompts the rules did not flag, and receives the normalized text (invisible characters
+	// removed, NFKC applied, look-alike letters folded; encoded blobs are not decoded). It returns the
+	// probability in [0, 1] that the text is an injection. The result combines with the rule score by noisy-OR,
+	// so the classifier can add risk but can never lower it or clear a prompt the rules flagged.
+	//
+	// A returned error, a panic or a score outside [0, 1] (NaN included) fails closed like any scan error: the
+	// verdict is unsafe unless FailOpen is set. The function must be safe for concurrent use and should bound
+	// its own running time; the engine does not time it out. SanitizeContext and ScanOutput do not call it.
+	Classifier Classifier
 }
+
+// Classifier scores text for prompt injection; see Config.Classifier.
+type Classifier func(text string) (float64, error)
 
 func (c Config) withDefaults() Config {
 	if c.PromptThreshold == 0 {

@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"testing"
 
 	"github.com/zafrem/promptscope"
@@ -36,7 +37,7 @@ func TestBuildConfigMapsEveryField(t *testing.T) {
 		SanitizeMode: promptscope.ModeBlock, FailOpen: true,
 		Limits: promptscope.Limits{MaxInputBytes: 10, MaxDecodeDepth: 2, MaxExpansion: 5, MinEncodedBytes: 16},
 	}
-	if cfg != want {
+	if !reflect.DeepEqual(cfg, want) { // Config holds a func field, so it is not comparable with !=
 		t.Errorf("got %+v\nwant %+v", cfg, want)
 	}
 }
