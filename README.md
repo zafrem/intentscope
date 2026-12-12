@@ -143,9 +143,12 @@ eng, _ := promptscope.New(promptscope.Config{
 res, _ := eng.ScanPrompt(prompt) // res.Classified, res.ClassifierScore; RiskScore combines both by noisy-OR
 ```
 
-Rules of the road: it runs only in `ScanPrompt`, only on prompts the rules did not already flag (so it costs nothing
-on obvious attacks), and gets the normalized text. It can add risk but never lower it, so it cannot clear something
-the rules caught. An error, a panic or a score outside [0, 1] fails closed (unsafe, unless `FailOpen`), wrapped in
+Rules of the road: it runs in `ScanPrompt` and `SanitizeContext`, never in `ScanOutput`. In `ScanPrompt` it runs only
+on prompts the rules did not already flag (so it costs nothing on obvious attacks). In `SanitizeContext` it scores
+the text left after the rules' removals, so an attack the rules already cut is not counted twice; it scores the
+whole chunk and cannot say where an instruction is, so in `ModeFilter` a chunk it flags comes back with
+`HasInjection` set and nothing extra removed, and in `ModeBlock` it can block the chunk. It gets the normalized
+text, can add risk but never lower it, and so cannot clear something the rules caught. An error, a panic or a score outside [0, 1] fails closed (unsafe, unless `FailOpen`), wrapped in
 `ErrClassifier`. The engine does not time the call out; bound it yourself. It is not exposed through the C API or
 the Python wrapper. `Config` now holds a function, so it can no longer be compared with `==`.
 

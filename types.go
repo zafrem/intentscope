@@ -67,6 +67,12 @@ type SanitizeResult struct {
 	Blocked       bool    `json:"blocked"`
 	Removed       []Span  `json:"removed,omitempty"`
 	Matches       []Match `json:"matches,omitempty"`
+	// Classified is true when Config.Classifier ran on the text left after the rules' removals; ClassifierScore is
+	// its probability and RiskScore includes it. The classifier scores the whole chunk and cannot say where the
+	// instruction is, so in ModeFilter a chunk it flags comes back with HasInjection set and nothing extra removed;
+	// in ModeBlock it can block the chunk.
+	Classified      bool    `json:"classified,omitempty"`
+	ClassifierScore float64 `json:"classifier_score,omitempty"`
 }
 
 // OutputResult is the verdict for ScanOutput.

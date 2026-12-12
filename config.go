@@ -54,7 +54,7 @@ type Config struct {
 	//
 	// A returned error, a panic or a score outside [0, 1] (NaN included) fails closed like any scan error: the
 	// verdict is unsafe unless FailOpen is set. The function must be safe for concurrent use and should bound
-	// its own running time; the engine does not time it out. SanitizeContext and ScanOutput do not call it.
+	// its own running time; the engine does not time it out. ScanOutput does not call it. SanitizeContext does, on the text left after the rules' removals (see SanitizeResult).
 	Classifier Classifier
 }
 

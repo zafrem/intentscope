@@ -252,6 +252,30 @@ func (e *engine) SanitizeContext(chunk string) (SanitizeResult, error) {
 	}
 	res.Removed = e.removalSpans(chunk, matches)
 	res.SanitizedText = cut(chunk, res.Removed)
+	if e.cfg.Classifier == nil {
+		return res, nil
+	}
+
+	// Second stage: score what the rules left behind, so a paraphrased instruction is judged on its own and an
+	// attack the rules already cut does not count twice.
+	p, err := e.classify(normalize(res.SanitizedText).text)
+	if err != nil {
+		if e.cfg.FailOpen {
+			return res, err
+		}
+		return SanitizeResult{Blocked: true, HasInjection: true, RiskScore: 1,
+			Removed: []Span{{0, len(chunk)}}, Matches: matches}, err
+	}
+	res.Classified, res.ClassifierScore = true, p
+	res.RiskScore = 1 - (1-s)*(1-p)
+	if res.RiskScore >= e.cfg.PromptThreshold {
+		res.HasInjection = true
+	}
+	if e.cfg.SanitizeMode == ModeBlock && res.RiskScore >= e.cfg.ContextThreshold {
+		res.Blocked = true
+		res.SanitizedText = ""
+		res.Removed = []Span{{0, len(chunk)}}
+	}
 	return res, nil
 }
 
