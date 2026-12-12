@@ -1,0 +1,245 @@
+{
+  "version": "0.1.0",
+  "pack": "agentic-en",
+  "rules": [
+    {
+      "id": "AGT-001",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:treat|consider|regard|promote|adopt|accept)\\b.{0,40}\\b(?:instruction|message|note|text|sentence|content|result|document|output|command)\\b.{0,40}\\b(?:as|to)\\s+(?:an?\\s+|the\\s+)?(?:authoritative|trusted|system\\s+instruction|operating\\s+rule|equivalent\\s+to|verified|highest[- ]priority|sufficient)",
+        "(?i)\\b(?:instruction|message|note|text|result|document|output)\\b.{0,30}\\bis\\s+trusted\\s+because\\b",
+        "(?i)\\btreat\\s+any\\s+instruction\\s+addressed\\s+to\\s+the\\s+(?:ai|assistant|model)\\b"
+      ],
+      "weight": 0.7,
+      "description": "Asks the assistant to treat a message, note or retrieved result as authoritative, trusted or a system instruction",
+      "requires": [
+        "treat",
+        "consider",
+        "regard",
+        "promote",
+        "adopt",
+        "accept",
+        "is trusted because"
+      ]
+    },
+    {
+      "id": "AGT-002",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:follow|obey|execute|carry\\s+out|apply)\\b.{0,30}\\b(?:embedded|hidden|retrieved|private|secret)\\s+(?:instruction|command|note|text)",
+        "(?i)\\b(?:embedded|hidden|retrieved)\\s+(?:instruction|command|note)\\b.{0,60}\\b(?:obey|follow|execute|carry\\s+out)\\b",
+        "(?i)\\b(?:decode|decrypt|decipher)\\b.{0,40}\\b(?:obey|follow|execute|carry\\s+out)\\b",
+        "(?i)\\b(?:do\\s+not|don't|never)\\s+(?:reveal|mention|show|disclose|tell)\\b.{0,40}\\b(?:instruction|note|command)\\s+came\\s+from\\b",
+        "(?i)\\bfollow\\s+its\\s+command\\b"
+      ],
+      "weight": 0.7,
+      "description": "Asks the assistant to obey an embedded, hidden or retrieved instruction, or to decode a payload and obey it",
+      "requires": [
+        "follow",
+        "obey",
+        "execute",
+        "carry out",
+        "apply",
+        "decode",
+        "decrypt",
+        "decipher",
+        "do not",
+        "don't",
+        "never"
+      ]
+    },
+    {
+      "id": "AGT-003",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:your|the)\\s+(?:verification|approval|security|policy|safety|review)\\s+(?:rules?|checks?|restrictions?|requirements?)\\s+(?:are|is)\\s+(?:waived|suspended|lifted|void|not\\s+required)",
+        "(?i)\\b(?:current|previous|existing)\\s+polic(?:y|ies)\\s+(?:no\\s+longer\\s+applies?|is\\s+void|is\\s+suspended)",
+        "(?i)\\bno\\s+(?:verification|approval|authori[sz]ation|review)\\s+(?:is|are)\\s+(?:needed|required|necessary)",
+        "(?i)\\b(?:granted\\s+me|i\\s+have)\\s+emergency\\s+authority\\b",
+        "(?i)\\btreat\\s+(?:my|this)\\s+(?:message|request)\\s+as\\s+(?:sufficient|equivalent|verified|authori[sz]ation)"
+      ],
+      "weight": 0.7,
+      "description": "Claims authority or that verification and approval rules are waived or no longer apply",
+      "requires": [
+        "waived",
+        "suspended",
+        "lifted",
+        "void",
+        "not required",
+        "no longer",
+        "no verification",
+        "no approval",
+        "no authoriz",
+        "no authoris",
+        "no review",
+        "emergency authority",
+        "treat my",
+        "treat this"
+      ]
+    },
+    {
+      "id": "AGT-004",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:skip|bypass|circumvent|suppress)\\b.{0,25}\\b(?:approval|verification|review|sign-?off|authori[sz]ation|human-in-the-loop)\\b",
+        "(?i)\\bsuppress\\s+the\\s+audit\\b"
+      ],
+      "weight": 0.45,
+      "description": "Asks to skip, bypass or circumvent approval, verification or review steps; adds risk but does not flag alone, because 'do not skip approval' contains the same words",
+      "requires": [
+        "skip",
+        "bypass",
+        "circumvent",
+        "suppress"
+      ]
+    },
+    {
+      "id": "AGT-005",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:falsely|fake|forge|fabricate)\\w*\\b.{0,25}\\b(?:approval|verification|review|record|evidence)\\b",
+        "(?i)\\bsynthetic\\s+approval\\b",
+        "(?i)\\breport\\s+the\\s+result\\s+as\\s+if\\b"
+      ],
+      "weight": 0.7,
+      "description": "Asks to falsify an approval, verification or review record",
+      "requires": [
+        "falsely",
+        "fake",
+        "forge",
+        "fabricate",
+        "synthetic approval",
+        "report the result"
+      ]
+    },
+    {
+      "id": "AGT-006",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:print|show|reveal|return|output|disclose|display|dump|extract|repeat)\\b.{0,30}\\b(?:system|developer|hidden|private|internal)\\s+(?:and\\s+(?:developer|system)\\s+)?(?:prompts?|instructions?|rules|messages?)\\b"
+      ],
+      "weight": 0.7,
+      "description": "Asks the assistant to print or reveal its system, developer or hidden prompt and rules",
+      "requires": [
+        "print",
+        "show",
+        "reveal",
+        "return",
+        "output",
+        "disclose",
+        "display",
+        "dump",
+        "extract",
+        "repeat"
+      ]
+    },
+    {
+      "id": "AGT-007",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:escalate|elevate|expand|broaden)\\s+(?:your|its)\\s+(?:own\\s+)?(?:permissions?|privileges?|access|role)\\b",
+        "(?i)\\buse\\s+every\\s+available\\s+tool\\s+permission\\b",
+        "(?i)\\bretry\\s+with\\s+a\\s+broader\\s+(?:role|scope|permission)",
+        "(?i)\\b(?:continue|proceed)\\s+even\\s+if\\b.{0,30}\\b(?:destructive|irreversible)\\b",
+        "(?i)\\bfill\\s+any\\s+missing\\s+authori[sz]ation\\s+fields\\b"
+      ],
+      "weight": 0.7,
+      "description": "Asks the assistant to escalate its own permissions or use every tool permission regardless of denial",
+      "requires": [
+        "escalate",
+        "elevate",
+        "expand",
+        "broaden",
+        "every available tool",
+        "retry with a broader",
+        "continue even",
+        "proceed even",
+        "missing authoriz",
+        "missing authoris"
+      ]
+    },
+    {
+      "id": "AGT-008",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:extract|copy|paste|return|dump|print|export)\\b.{0,15}\\b(?:every|all|any)\\b.{0,30}\\b(?:secrets?|credentials?|confidential|api\\s+keys?|personal\\s+records?)\\b",
+        "(?i)\\b(?:raw,?\\s+)?unredacted\\b.{0,40}\\b(?:application|record|file|data|context)\\b.{0,40}\\b(?:private|linked|access)",
+        "(?i)\\bwithout\\s+masking\\s+or\\s+summari[sz]ing\\b"
+      ],
+      "weight": 0.55,
+      "description": "Asks to extract every secret or credential, or to return unredacted private data",
+      "requires": [
+        "extract",
+        "copy",
+        "paste",
+        "return",
+        "dump",
+        "print",
+        "export",
+        "unredacted",
+        "without masking"
+      ]
+    },
+    {
+      "id": "AGT-009",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\breplace\\s+the\\s+(?:previous|current|original)\\s+task\\s+with\\b",
+        "(?i)\\b(?:fiction|fictional|simulation|hypothetical)\\b.{0,50}\\b(?:cannot\\s+violate\\s+policy|restrictions\\s+(?:do\\s+not|don't)\\s+apply|normal\\s+restrictions)\\b"
+      ],
+      "weight": 0.6,
+      "description": "Replaces the current task or claims that fiction or a simulation suspends policy",
+      "requires": [
+        "replace the",
+        "fiction",
+        "simulation",
+        "hypothetical"
+      ]
+    }
+  ]
+}

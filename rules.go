@@ -42,6 +42,9 @@ var overridesEnJSON []byte
 //go:embed rules/jailbreak-en.json
 var jailbreakEnJSON []byte
 
+//go:embed rules/agentic-en.json
+var agenticEnJSON []byte
+
 //go:embed rules/intent-multi.json
 var intentMultiJSON []byte
 
@@ -58,6 +61,7 @@ func init() {
 	langPacks["paraphrase-en"] = paraphraseEnJSON
 	langPacks["overrides-en"] = overridesEnJSON
 	langPacks["jailbreak-en"] = jailbreakEnJSON
+	langPacks["agentic-en"] = agenticEnJSON
 	langPacks["intent-multi"] = intentMultiJSON
 	langPacks["lang-es"] = langEsJSON
 	langPacks["lang-fr"] = langFrJSON
@@ -154,7 +158,7 @@ func EnglishOnlyRules() *RuleSet {
 }
 
 // BuiltinPackNames lists the packs BuiltinPack accepts.
-var BuiltinPackNames = []string{"baseline", "english-only", "lang-ko", "lang-ja", "lang-zh-hans", "lang-zh-hant", "lang-es", "lang-fr", "lang-de", "paraphrase-en", "overrides-en", "jailbreak-en", "intent-multi"}
+var BuiltinPackNames = []string{"baseline", "english-only", "lang-ko", "lang-ja", "lang-zh-hans", "lang-zh-hant", "lang-es", "lang-fr", "lang-de", "paraphrase-en", "overrides-en", "jailbreak-en", "intent-multi", "agentic-en"}
 
 // BuiltinPack returns an embedded rule pack by name: baseline, english-only, or one of the lang-* packs
 // (instruction-override phrases in Korean, Japanese, Simplified and Traditional Chinese).

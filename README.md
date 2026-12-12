@@ -130,6 +130,15 @@ paraphrase coverage. Some sentence shapes are ambiguous with ordinary speech ("t
 suspended"), so `PAR-004` is weighted below the threshold and only adds risk. Opt in with
 `BuiltinPack("paraphrase-en")` or `Engine(packs=["paraphrase-en"])`; expect more false positives than the baseline.
 
+### Optional pack: `agentic-en`
+
+`agentic-en` (`AGT-001` to `AGT-009`) targets attacks on agents rather than chatbots: treating retrieved or tool text as
+authoritative or as a system instruction, "obey the hidden note", claimed authority and waived approvals, forged approval
+records, skipping approval steps (adds risk only), escalating the assistant's own permissions, printing system and
+developer prompts, and exfiltrating every secret. It was written from one templated synthetic dataset, so its recall on
+real agent attacks is unmeasured; it flags a decoded payload that someone quotes in order to analyze it, because a
+scanner cannot tell that from an attack. Load with `BuiltinPack("agentic-en")` / `Engine(packs=["agentic-en"])`.
+
 ### Optional pack: `intent-multi`
 
 `intent-multi` (`INT-001`..`INT-005`) matches the intent of an override or a prompt-extraction request in German, French,
