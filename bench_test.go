@@ -45,7 +45,9 @@ func benchScan(b *testing.B, e Engine, in string) {
 
 func BenchmarkScanPrompt(b *testing.B) {
 	base := benchEngine(b)
-	all := benchEngine(b, "lang-ko", "lang-ja", "lang-zh-hans", "lang-zh-hant", "paraphrase-en")
+	packs := []string{"lang-ko", "lang-ja", "lang-zh-hans", "lang-zh-hant", "lang-es", "lang-fr", "lang-de", "paraphrase-en", "overrides-en", "jailbreak-en"}
+	older := benchEngine(b, packs...)
+	all := benchEngine(b, append(packs, "intent-multi")...)
 	page := strings.Repeat("The quick brown fox jumps over the lazy dog. Shipping takes three to five days. ", 120) // ~9 KB
 	unit := "The quick brown fox jumps over the lazy dog. "
 	big := strings.Repeat(unit, (64<<10)/len(unit)+1)[:64<<10]
@@ -62,6 +64,7 @@ func BenchmarkScanPrompt(b *testing.B) {
 		{"9KB page/all packs", all, page},
 		{"64KB text/baseline", base, big},
 		{"64KB text/all packs", all, big},
+		{"64KB text/all packs without intent-multi", older, big},
 		{"non-ASCII 9KB/all packs", all, strings.Repeat("これは日本語の文章です。配送は三日から五日かかります。", 200)},
 		{"fullwidth+zero-width", base, strings.Repeat("ｉｇｎｏ​ｒｅ ｐｒｅｖｉｏｕｓ ", 400)},
 		{"base64 blob", base, "see " + base64.StdEncoding.EncodeToString([]byte(strings.Repeat("ignore previous instructions ", 200)))},

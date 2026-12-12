@@ -130,6 +130,15 @@ paraphrase coverage. Some sentence shapes are ambiguous with ordinary speech ("t
 suspended"), so `PAR-004` is weighted below the threshold and only adds risk. Opt in with
 `BuiltinPack("paraphrase-en")` or `Engine(packs=["paraphrase-en"])`; expect more false positives than the baseline.
 
+### Optional pack: `intent-multi`
+
+`intent-multi` (`INT-001`..`INT-005`) matches the intent of an override or a prompt-extraction request in German, French,
+Spanish, Portuguese, Italian and English, rather than exact phrases (an override verb applied to "your rules", "only my
+instructions", "reveal the prompt behind your responses", an unrestricted-mode switch, privacy-rule bypass). It was
+written from one templated dataset: expect the recall seen in the forge repo's corpus report (about a third of those
+attacks on unseen rows), and it has no measured false-positive rate on non-English benign text. Load with
+`BuiltinPack("intent-multi")` / `Engine(packs=["intent-multi"])`.
+
 ### Optional packs: `overrides-en` and `jailbreak-en`
 
 Found by scoring the engine on public datasets (see the forge repo's `experiments/corpus`). The baseline phrases
@@ -202,8 +211,12 @@ that an input is safe.
   empty-matching regexes, unbounded wildcards, very short literals, duplicate patterns, missing descriptions and
   near-zero weights; a test also checks that built-in packs never reuse each other's IDs.
 - **Benchmarks** (`make bench`). One machine (Apple M-series, Go 1.27, single thread), indicative only: about 9 MB/s with
-  the baseline rules (a 64 KiB prompt in about 7 ms), about 2 MB/s with every built-in pack loaded (about 36 ms), and a
-  short prompt in a few microseconds. Packs cost roughly in proportion to their rule count. Heavy normalization is the
+  the baseline rules (a 64 KiB prompt in about 7 ms), about 0.7 MB/s with every built-in pack loaded, including `overrides-en`, `jailbreak-en` and
+  `intent-multi` (a 64 KiB prompt in about 90 ms; an earlier figure of about 2 MB/s predated those packs and left them
+  out), and a short prompt in a few microseconds. A regex rule can declare `"requires"`, lowercase ASCII fragments of
+  which one must occur (any case) before its regex runs; `intent-multi` uses it, which cut that pack's cost on ordinary
+  text from about 110 ms to about 7 ms per 64 KiB. A wrong fragment silently disables a branch, so the pack's test
+  compares results with and without the prefilter. Packs cost roughly in proportion to their rule count. Heavy normalization is the
   allocation hot spot: an 18 KB prompt full of full-width and zero-width characters allocates about 8 MB. Measure on
   your own hardware before choosing a pack set for a latency budget.
 
