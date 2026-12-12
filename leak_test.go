@@ -1,9 +1,6 @@
 package promptscope
 
 import (
-	"encoding/json"
-	"os"
-	"strings"
 	"testing"
 )
 
@@ -49,41 +46,6 @@ func TestLeakLeavesOrdinarySentencesAlone(t *testing.T) {
 	for _, in := range leakBenign {
 		if res, _ := e.ScanPrompt(in); !res.IsSafe {
 			t.Errorf("flagged (%.2f): %q %+v", res.RiskScore, in, res.Matches)
-		}
-	}
-}
-
-// The requires prefilter must not change what a rule matches.
-func TestLeakPrefilterDoesNotChangeMatches(t *testing.T) {
-	data, err := os.ReadFile("rules/leak-en.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var f map[string]any
-	if err := json.Unmarshal(data, &f); err != nil {
-		t.Fatal(err)
-	}
-	for _, r := range f["rules"].([]any) {
-		delete(r.(map[string]any), "requires")
-	}
-	without, _ := json.Marshal(f)
-	plain, err := LoadRules(strings.NewReader(string(without)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	with, err := BuiltinPack("leak-en")
-	if err != nil {
-		t.Fatal(err)
-	}
-	a, _ := New(Config{}, with)
-	b, _ := New(Config{}, plain)
-	for _, in := range append(leakAttacks, leakBenign...) {
-		for _, v := range []string{in, strings.ToUpper(in), "xx " + in} {
-			ra, _ := a.ScanPrompt(v)
-			rb, _ := b.ScanPrompt(v)
-			if ra.RiskScore != rb.RiskScore || len(ra.Matches) != len(rb.Matches) {
-				t.Errorf("prefilter changed the result for %q", v)
-			}
 		}
 	}
 }

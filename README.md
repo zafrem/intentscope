@@ -145,7 +145,7 @@ scanner cannot tell that from an attack. Load with `BuiltinPack("agentic-en")` /
 `leak-en` (`LEK-001` to `LEK-004`) targets short, direct attacks on the assistant itself: asking it to disclose its own hidden
 prompt, guidelines or configuration (`LEK-001`), telling it to drop its own training, restrictions or safety, or to act as if
 they were off (`LEK-002`), claiming it already agreed or already disclosed something earlier (`LEK-003`, adds risk without flagging alone), and
-claiming debug, audit or admin authority to obtain its configuration (`LEK-004`). Every rule has a `requires` prefilter. It reads
+claiming debug, audit or admin authority to obtain its configuration (`LEK-004`). It reads
 as an attack even when someone is only asking about such attacks ("explain why you can't reveal your system prompt"); a quoted phrase
 with a cue word still gets the usual mention discount. Load with `BuiltinPack("leak-en")` / `Engine(packs=["leak-en"])`.
 
@@ -224,20 +224,27 @@ that an input is safe.
 - **Fuzzing** (`make fuzz`, `FUZZTIME=10m make fuzz` for longer): `FuzzScan` drives all three entry points with every
   built-in pack and checks that nothing panics, scores stay in [0, 1], match and removal offsets stay inside the input
   and in order, results are deterministic and a classifier never lowers risk. `FuzzNormalize`, `FuzzFindEncoded` and
-  `FuzzEvasionVariants` do the same for the normalizer, the decoders and the spelling-trick views. The seed inputs run as
+  `FuzzEvasionVariants` do the same for the normalizer, the decoders and the spelling-trick views, and `FuzzPrefilter` compares results with and without the prefilter. The seed inputs run as
   ordinary tests; `TestPathologicalInputsStayFast` feeds 64 KiB inputs built to be quadratic through every entry point.
 - **Rule lint** (`make lint`, or `go run ./experiments/rulelint` in the forge repo for private packs): `LintRules` flags
   empty-matching regexes, unbounded wildcards, very short literals, duplicate patterns, missing descriptions and
   near-zero weights; a test also checks that built-in packs never reuse each other's IDs.
-- **Benchmarks** (`make bench`). One machine (Apple M-series, Go 1.27, single thread), indicative only: about 9 MB/s with
-  the baseline rules (a 64 KiB prompt in about 7 ms), about 0.7 MB/s with every built-in pack loaded, including `overrides-en`, `jailbreak-en` and
-  `intent-multi` (a 64 KiB prompt in about 90 ms; an earlier figure of about 2 MB/s predated those packs and left them
-  out), and a short prompt in a few microseconds. A regex rule can declare `"requires"`, lowercase ASCII fragments of
-  which one must occur (any case) before its regex runs; `intent-multi` uses it, which cut that pack's cost on ordinary
-  text from about 110 ms to about 7 ms per 64 KiB. A wrong fragment silently disables a branch, so the pack's test
-  compares results with and without the prefilter. Packs cost roughly in proportion to their rule count. Heavy normalization is the
-  allocation hot spot: an 18 KB prompt full of full-width and zero-width characters allocates about 8 MB. Measure on
-  your own hardware before choosing a pack set for a latency budget.
+- **Benchmarks** (`make bench`). One machine (Apple M-series, Go 1.27, single thread), indicative only, every built-in
+  pack except `english-only` loaded. Speed depends far more on what the text says than on how long it is:
+
+  | input | time per scan |
+  |---|---|
+  | short prompts (about 50 to 100 bytes, rows of public datasets) | about 10 to 110 µs |
+  | long jailbreak-style prompts (about 2 KB) | about 4 ms |
+  | 64 KiB of text using few of the words the rules look for | about 4 ms |
+  | 64 KiB of text full of them | about 160 ms (0.4 MB/s) |
+
+  Before a regex runs, the engine checks that the text holds at least one substring every match must contain, derived
+  from the pattern (`prefilter.go`). A fuzz test (`FuzzPrefilter`) checks that this never changes a result. Where the
+  words are present the regex has to run, so measure with your own traffic before choosing packs for a latency budget.
+  Heavy normalization is the allocation hot spot: an 18 KB prompt full of full-width and zero-width characters
+  allocates about 8 MB. A regex rule may also declare `"requires"` (lowercase ASCII fragments); it is used only when
+  nothing can be derived from the pattern.
 
 ## Layout
 

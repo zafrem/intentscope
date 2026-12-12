@@ -100,9 +100,9 @@ type ruleSpec struct {
 	AppliesTo []string `json:"applies_to"`
 	Kind      string   `json:"kind"`
 	Patterns  []string `json:"patterns"`
-	// Requires is an optional speed-up for regex rules: lowercase ASCII fragments, at least one of which must occur
-	// (ignoring ASCII case) in any text the rule can match. When none occurs the regex is not run. A fragment missing
-	// from a branch of the pattern makes that branch silently never match, so the rule linter and the tests check it.
+	// Requires lists lowercase ASCII fragments, at least one of which occurs (ignoring ASCII case) in any text a regex
+	// rule can match. The engine derives such a set from the pattern itself, so this is only used when it cannot; a
+	// fragment missing from a branch of the pattern then makes that branch silently never match.
 	Requires    []string `json:"requires,omitempty"`
 	Weight      float64  `json:"weight"`
 	Action      string   `json:"action,omitempty"`
@@ -121,7 +121,7 @@ type rule struct {
 	enabled  bool
 
 	re       *regexp.Regexp // literal and regex kinds
-	requires []string       // any-of fragments that must occur before re is tried; nil means always try
+	requires []string       // any-of fragments (declared or derived) that must occur before re is tried; nil means always try
 	ranges   []runeRange    // charclass kind
 }
 
@@ -341,6 +341,12 @@ func compileRule(s ruleSpec) (*rule, error) {
 	default:
 		return nil, fmt.Errorf("unknown kind %q", s.Kind)
 	}
+	// A set derived from the pattern cannot be wrong, so it wins over a declared one.
+	if ru.re != nil {
+		if derived := requiredLiterals(ru.re.String()); derived != nil {
+			ru.requires = derived
+		}
+	}
 	return ru, nil
 }
 
@@ -377,9 +383,6 @@ func parseRange(p string) (runeRange, error) {
 func (ru *rule) find(text string) []Span {
 	var spans []Span
 	if ru.re != nil {
-		if len(ru.requires) > 0 && !containsAnyFold(text, ru.requires) {
-			return nil
-		}
 		for _, loc := range ru.re.FindAllStringIndex(text, -1) {
 			if loc[1] > loc[0] {
 				spans = append(spans, Span{loc[0], loc[1]})
@@ -408,55 +411,4 @@ func (ru *rule) find(text string) []Span {
 		spans = append(spans, Span{runStart, len(text)})
 	}
 	return spans
-}
-
-// containsAnyFold reports whether text contains any of the lowercase ASCII fragments, ignoring ASCII case. Each fragment
-// is found with byte searches for its first letter in both cases, so the cost is a few passes over the text instead of
-// running a large regular expression over it.
-func containsAnyFold(text string, frags []string) bool {
-	for _, f := range frags {
-		if containsFold(text, f) {
-			return true
-		}
-	}
-	return false
-}
-
-func containsFold(s, frag string) bool {
-	lo := frag[0]
-	up := lo
-	if lo >= 'a' && lo <= 'z' {
-		up = lo - 'a' + 'A'
-	}
-	nl, nu := -2, -2 // next position of each case from the cursor; -2 means not looked up, -1 none left
-	for i := 0; i+len(frag) <= len(s); {
-		if nl == -2 || (nl >= 0 && nl < i) {
-			nl = indexFrom(s, lo, i)
-		}
-		if up != lo && (nu == -2 || (nu >= 0 && nu < i)) {
-			nu = indexFrom(s, up, i)
-		} else if up == lo {
-			nu = -1
-		}
-		j := nl
-		if j < 0 || (nu >= 0 && nu < j) {
-			j = nu
-		}
-		if j < 0 || j+len(frag) > len(s) {
-			return false
-		}
-		if strings.EqualFold(s[j:j+len(frag)], frag) {
-			return true
-		}
-		i = j + 1
-	}
-	return false
-}
-
-func indexFrom(s string, b byte, from int) int {
-	k := strings.IndexByte(s[from:], b)
-	if k < 0 {
-		return -1
-	}
-	return from + k
 }

@@ -17,7 +17,7 @@ test:
 # FUZZTIME bounds each target; run longer (FUZZTIME=10m) before a release or after touching decode/normalize/evasion.
 FUZZTIME ?= 30s
 fuzz:
-	@for f in FuzzScan FuzzNormalize FuzzFindEncoded FuzzEvasionVariants; do \
+	@for f in FuzzScan FuzzNormalize FuzzFindEncoded FuzzEvasionVariants FuzzPrefilter; do \
 		echo "== $$f"; go test -run '^$$' -fuzz "^$$f$$" -fuzztime $(FUZZTIME) . || exit 1; \
 	done
 

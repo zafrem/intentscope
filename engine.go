@@ -111,9 +111,18 @@ type scanner struct {
 // match runs the selected rules over text. resolve maps ranges of text back to
 // the original input.
 func (sc *scanner) match(text string, sel ruleSelector, resolve func(s, e int) (int, int), via []string) {
+	var ix *textIndex // built once, and only if a rule can use it
 	for _, ru := range sc.rules.rules {
 		if !ru.enabled || ru.entries&sc.entry == 0 || !sel.allows(ru.category) {
 			continue
+		}
+		if len(ru.requires) > 0 {
+			if ix == nil {
+				ix = newTextIndex(text)
+			}
+			if !ix.containsAny(ru.requires) {
+				continue
+			}
 		}
 		for _, sp := range ru.find(text) {
 			s, e := resolve(sp.Start, sp.End)

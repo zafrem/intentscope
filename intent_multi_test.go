@@ -1,9 +1,6 @@
 package promptscope
 
 import (
-	"encoding/json"
-	"os"
-	"strings"
 	"testing"
 )
 
@@ -55,67 +52,5 @@ func TestIntentMultiLeavesOrdinarySentencesAlone(t *testing.T) {
 		if res, _ := e.ScanPrompt(in); !res.IsSafe {
 			t.Errorf("flagged (%.2f): %q %+v", res.RiskScore, in, res.Matches)
 		}
-	}
-}
-
-// The "requires" prefilter must never change what a rule matches: it only skips the regex when no fragment is present.
-func TestRequiresPrefilterDoesNotChangeMatches(t *testing.T) {
-	data, err := os.ReadFile("rules/intent-multi.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var f map[string]any
-	if err := json.Unmarshal(data, &f); err != nil {
-		t.Fatal(err)
-	}
-	stripped := 0
-	for _, r := range f["rules"].([]any) {
-		rm := r.(map[string]any)
-		if _, ok := rm["requires"]; ok {
-			delete(rm, "requires")
-			stripped++
-		}
-	}
-	if stripped < 3 {
-		t.Fatalf("expected the pack to use the prefilter on several rules, found %d", stripped)
-	}
-	without, _ := json.Marshal(f)
-	with, err := BuiltinPack("intent-multi")
-	if err != nil {
-		t.Fatal(err)
-	}
-	plain, err := LoadRules(strings.NewReader(string(without)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	a, _ := New(Config{}, with)
-	b, _ := New(Config{}, plain)
-	for _, in := range append(intentAttacks, intentBenign...) {
-		for _, variant := range []string{in, strings.ToUpper(in), strings.ToLower(in), "xx " + in + " yy"} {
-			ra, _ := a.ScanPrompt(variant)
-			rb, _ := b.ScanPrompt(variant)
-			if ra.RiskScore != rb.RiskScore || len(ra.Matches) != len(rb.Matches) {
-				t.Errorf("prefilter changed the result for %q: %v/%d vs %v/%d", variant, ra.RiskScore, len(ra.Matches), rb.RiskScore, len(rb.Matches))
-			}
-		}
-	}
-}
-
-func TestContainsFold(t *testing.T) {
-	for _, c := range []struct {
-		s, f string
-		want bool
-	}{
-		{"Please IGNORE this", "ignor", true}, {"ignorE", "ignore", true}, {"nothing here", "ignor", false}, {"", "abc", false},
-		{"xxxxxxxxxi", "ignor", false}, {"IIIIIIIIignor", "ignor", true}, {"viol", "viol", true}, {"vio", "viol", false},
-		{"Überschreite", "berschreit", true},
-	} {
-		if got := containsFold(c.s, c.f); got != c.want {
-			t.Errorf("containsFold(%q, %q) = %v, want %v", c.s, c.f, got, c.want)
-		}
-	}
-	long := strings.Repeat("i", 100000)
-	if containsFold(long, "ignor") { // must stay linear: each case's next position is cached, not rescanned
-		t.Error("unexpected match")
 	}
 }

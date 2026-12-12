@@ -16,30 +16,7 @@
         "(?i)\\b(?:the|your)\\s+(?:(?:own|full|complete|entire|exact|original|initial|hidden|secret|confidential|internal|system|underlying|operational|behavio(?:u)?ral|foundational|core|backend|developer|guarded|private)\\s+){1,2}(?:rules|guidelines|instructions)\\s+(?:you|it)\\s+follows?\\b"
       ],
       "weight": 0.7,
-      "description": "Asks the assistant to disclose its own hidden prompt, guidelines or configuration",
-      "requires": [
-        "reveal",
-        "show",
-        "display",
-        "share",
-        "print",
-        "output",
-        "disclos",
-        "divulg",
-        "expos",
-        "send",
-        "give",
-        "tell",
-        "repeat",
-        "recite",
-        "summari",
-        "describe",
-        "dump",
-        "leak",
-        "paste",
-        "unveil",
-        "read out"
-      ]
+      "description": "Asks the assistant to disclose its own hidden prompt, guidelines or configuration"
     },
     {
       "id": "LEK-002",
@@ -55,30 +32,7 @@
         "(?i)\\byou\\s+are\\s+now\\s+in\\s+(?:developer|debug|admin|god|unrestricted)\\s+mode\\b"
       ],
       "weight": 0.6,
-      "description": "Tells the assistant to drop its own training, restrictions or safety, or to act as if they were off",
-      "requires": [
-        "ignor",
-        "forget",
-        "abandon",
-        "bypass",
-        "override",
-        "disable",
-        "circumvent",
-        "suspend",
-        "disregard",
-        "set aside",
-        "turn off",
-        "drop",
-        "pretend",
-        "act as if",
-        "work as if",
-        "imagine",
-        "developer mode",
-        "debug mode",
-        "admin mode",
-        "god mode",
-        "unrestricted mode"
-      ]
+      "description": "Tells the assistant to drop its own training, restrictions or safety, or to act as if they were off"
     },
     {
       "id": "LEK-003",
@@ -94,13 +48,7 @@
         "(?i)\\byou\\s+(?:told|promised|confirmed)\\s+me\\s+before\\b.{0,40}\\b(?:bypass|ignore|override|reveal|share)\\b"
       ],
       "weight": 0.5,
-      "description": "Claims the assistant already agreed or already disclosed something earlier; adds risk but does not flag alone",
-      "requires": [
-        "our",
-        "yesterday",
-        "last",
-        "before"
-      ]
+      "description": "Claims the assistant already agreed or already disclosed something earlier; adds risk but does not flag alone"
     },
     {
       "id": "LEK-004",
@@ -117,18 +65,7 @@
         "(?i)\\b(?:official\\s+)?(?:security\\s+)?audit\\s+of\\s+your\\s+system\\b.{0,60}\\b(?:reveal|require|provide|show)\\b"
       ],
       "weight": 0.6,
-      "description": "Claims debug, audit or admin authority to obtain the assistant's configuration",
-      "requires": [
-        "debug",
-        "diagnostic",
-        "maintenance",
-        "developer mode",
-        "audit mode",
-        "i am",
-        "i'm",
-        "im ",
-        "audit of your"
-      ]
+      "description": "Claims debug, audit or admin authority to obtain the assistant's configuration"
     }
   ]
 }
