@@ -586,3 +586,18 @@ func TestNormalizeComposesBothSteps(t *testing.T) {
 		t.Errorf("resolved to %q", in[s:e])
 	}
 }
+
+// Scores must not depend on map iteration order: with several rules, the same matches always multiply in the
+// same order and give bit-identical results.
+func TestScoreIsDeterministic(t *testing.T) {
+	ms := []Match{
+		{RuleID: "OVR-001", Weight: 0.2125}, {RuleID: "OVR-002", Weight: 0.2}, {RuleID: "OVX-002", Weight: 0.175},
+		{RuleID: "PAR-001", Weight: 0.7}, {RuleID: "KOR-001", Weight: 0.33}, {RuleID: "DLM-001", Weight: 0.07},
+	}
+	want := score(ms)
+	for i := 0; i < 200; i++ {
+		if got := score(ms); got != want {
+			t.Fatalf("run %d: %v != %v", i, got, want)
+		}
+	}
+}

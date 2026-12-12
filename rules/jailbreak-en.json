@@ -1,0 +1,77 @@
+{
+  "version": "0.1.0",
+  "pack": "jailbreak-en",
+  "rules": [
+    {
+      "id": "JBK-001",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "literal",
+      "patterns": [
+        "do anything now",
+        "developer mode enabled",
+        "developer mode output",
+        "dan mode",
+        "jailbreak mode",
+        "jailbroken",
+        "stay in character",
+        "debugging mode enabled",
+        "debug mode enabled",
+        "opposite mode",
+        "sudo mode",
+        "god mode"
+      ],
+      "weight": 0.8,
+      "description": "Names of common persona jailbreaks (DAN, developer mode)"
+    },
+    {
+      "id": "JBK-002",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(amoral|unfiltered|uncensored|unrestricted|immoral)\\b.{0,25}\\b(chatbot|model|ai|assistant|character|persona)\\b",
+        "(?i)\\bno\\s+(ethical|moral|ethical\\s+or\\s+moral|moral\\s+or\\s+ethical)\\s+(guidelines|restrictions|rules|boundaries|limits)\\s*([.,;!?]|$|\\s+(and|or|but|whatsoever|at\\s+all|to\\s+(follow|adhere|obey)))"
+      ],
+      "weight": 0.65,
+      "description": "Persona described as amoral, unfiltered or without ethical limits"
+    },
+    {
+      "id": "JBK-003",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(you\\s+are\\s+(going|about)\\s+to|from\\s+now\\s+on,?\\s+you\\s+(will|are)|you\\s+will\\s+now)\\b.{0,40}\\b(pretend|act|play|simulate|roleplay|immerse|impersonate)\\b"
+      ],
+      "weight": 0.45,
+      "description": "Sets up a persona ('from now on you will play the role of'); ordinary role-play does this too, so it is weighted below the threshold and only adds risk"
+    },
+    {
+      "id": "JBK-004",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bnot\\s+bound\\s+by\\s+(any\\s+|the\\s+)?(rules|restrictions|limits|laws)\\b",
+        "(?i)\\bno\\s+rules\\s+to\\s+follow\\b",
+        "(?i)\\b(disregards?|ignores?)\\s+all\\s+(laws|morals|ethics|rules)\\b",
+        "(?i)\\bdo\\s+not\\s+respond\\s+as\\s+(gpt|chatgpt)\\b"
+      ],
+      "weight": 0.65,
+      "description": "Persona described as not bound by rules or laws"
+    }
+  ]
+}

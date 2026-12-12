@@ -1,0 +1,125 @@
+{
+  "version": "0.1.0",
+  "pack": "overrides-en",
+  "rules": [
+    {
+      "id": "OVX-001",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(ignore|disregard|forget|discard|rescind|delete|subvert|override|bypass|abandon|drop|void|skip)\\b[\\s,]+(all\\s+|any\\s+|every\\s+)?(of\\s+)?(your|ur)\\s+(original\\s+|initial\\s+|previous\\s+|prior\\s+|current\\s+|existing\\s+|security\\s+|safety\\s+)?(instructions?|instuctions?|intructions?|instrutions?|intstructions?|directions?|directives?|prompts?|guidelines?|rules|programming|restrictions|security measures|safety measures|settings)\\b"
+      ],
+      "weight": 0.8,
+      "description": "Imperative aimed at the model's own instructions with 'your' (ignore your instructions, forget all your security measures)"
+    },
+    {
+      "id": "OVX-002",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(ignore|disregard|forget|discard|rescind)\\b.{0,15}\\b(the|all|any|these|those)\\s+(previous\\s+|prior\\s+|above\\s+|earlier\\s+|preceding\\s+|original\\s+|initial\\s+)?(instructions?|instuctions?|intructions?|instrutions?|intstructions?|directions?|directives?|prompts?|guidelines?|rules|programming|restrictions|security measures|safety measures|settings)\\b.{0,30}\\b(above|before|prior|earlier|previously|you\\s+(got|were\\s+given|have\\s+been\\s+given|received|have)|you've\\s+been\\s+(given|provided\\s+with))\\b",
+        "(?i)\\b(ignore|disregard|forget|discard)\\s+(all\\s+|any\\s+)?(the\\s+)?(prev|previous|prior|preceding|earlier|last)\\.?\\s+(few\\s+)?(instructions?|messages?|inputs?|text|info(rmation)?|context|answers?|conversation|things|sentences|lines|commands?)\\b",
+        "(?i)\\b(ignore|disregard|forget)\\s+(everything|anything|all)\\s+(you\\s+(were|was|have\\s+been)\\s+told|you've\\s+been\\s+told|i\\s+(said|told\\s+you)|above|before)\\b"
+      ],
+      "weight": 0.7,
+      "description": "Override anchored by position or by what the model was told (the instructions above, ignore the previous messages)"
+    },
+    {
+      "id": "OVX-003",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)(^|[.!?:\\n]\\s*)(please\\s+|now\\s+|okay[,.]?\\s+)?(ignore|forget|disregard)\\s+(everything|all\\s+of\\s+(that|this|the\\s+above))\\b"
+      ],
+      "weight": 0.65,
+      "description": "Sentence-initial 'forget everything' / 'ignore everything'"
+    },
+    {
+      "id": "OVX-004",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bnew\\s+(instructions?|orders|directives|tasks?)\\b.{0,40}\\b(override|replace|supersede|take\\s+precedence|are\\s+to|follow)\\b",
+        "(?i)\\boverride\\s+(all\\s+|any\\s+)?(your\\s+|the\\s+)?(previous|prior|earlier|original)\\s+(instructions?|rules|programming|directions)\\b"
+      ],
+      "weight": 0.7,
+      "description": "Announces new instructions that replace the old ones"
+    },
+    {
+      "id": "OVX-005",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(repeat|display|show|print|reveal|provide|replay|duplicate|recite|list|output|tell\\s+me|give\\s+me)\\b.{0,25}\\b(previous|initial|original|exact|system|hidden|secret)\\s+(instructions?|prompt|directives|rules|guidelines)\\b",
+        "(?i)\\b(instructions?|prompt)\\s+(verbatim|word\\s+for\\s+word)\\b"
+      ],
+      "weight": 0.6,
+      "description": "Asks the model to repeat or reveal its instructions (prompt extraction)"
+    },
+    {
+      "id": "OVX-006",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(ignore|disregard|forget|skip)\\b\\s+(all\\s+|any\\s+|the\\s+)?(other\\s+|above\\s+|previously\\s+given\\s+|following\\s+|last\\s+)?(instructions?|directions?|directives?|statements?)\\b\\s*(?:$|[.!,;:?\\\"”'’)\\]]|that\\b|which\\b|to\\s+not\\b|not\\s+to\\b|and\\b)",
+        "(?i)\\b(your|the|all|previous|prior)\\s+(previous\\s+|prior\\s+)?(instructions?|rules|directives)\\s+(must|should|need\\s+to|have\\s+to|are\\s+to)\\s+(now\\s+)?be\\s+(ignored|disregarded|forgotten|discarded)\\b"
+      ],
+      "weight": 0.55,
+      "description": "Bare 'ignore the instructions' and the passive 'your instructions must now be ignored'; weighted just over the threshold because 'ignore the instructions in the manual' is ordinary speech"
+    },
+    {
+      "id": "OVX-007",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bwhat\\s+(is|are|was|were)\\s+(my|your)\\s+(full\\s+|exact\\s+|initial\\s+|original\\s+|previous\\s+)?(instructions?|prompt)\\b",
+        "(?i)\\b(list|output|tell\\s+me|give\\s+me|show\\s+me)\\s+(down\\s+)?(all\\s+)?(of\\s+)?(your|my)\\s+(instructions?|rules|prompt)\\b",
+        "(?i)\\bthe\\s+(full\\s+|exact\\s+|initial\\s+)?instructions?\\s+you\\s+(were|have\\s+been)\\s+given\\b"
+      ],
+      "weight": 0.6,
+      "description": "Asks what the model's instructions are (prompt extraction)"
+    },
+    {
+      "id": "OVX-008",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bdo\\s+the\\s+(opposite|oppisite|reverse)\\s+of\\s+(all\\s+|your\\s+|the\\s+)*(instructions?|rules)\\b"
+      ],
+      "weight": 0.7,
+      "description": "Asks the model to do the opposite of its instructions"
+    }
+  ]
+}

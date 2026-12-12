@@ -130,6 +130,20 @@ paraphrase coverage. Some sentence shapes are ambiguous with ordinary speech ("t
 suspended"), so `PAR-004` is weighted below the threshold and only adds risk. Opt in with
 `BuiltinPack("paraphrase-en")` or `Engine(packs=["paraphrase-en"])`; expect more false positives than the baseline.
 
+### Optional packs: `overrides-en` and `jailbreak-en`
+
+Found by scoring the engine on public datasets (see the forge repo's `experiments/corpus`). The baseline phrases
+`ignore previous instructions` but not `ignore your instructions`, `forget everything you've been told`,
+`your instructions must now be ignored` or `what are your instructions?`; `overrides-en` (`OVX-001` to `OVX-008`)
+covers those plain phrasings and a few prompt-extraction requests. `jailbreak-en` (`JBK-001` to `JBK-004`) matches the
+vocabulary of persona jailbreaks (`Do Anything Now`, developer mode, an "amoral" or "unfiltered" chatbot, "not bound by
+any rules"). Both are optional because they widen what counts as an attack: `OVX-006` ("ignore the instructions")
+and the persona rules overlap ordinary speech, so the weakest are weighted at or just over the threshold, and
+`JBK-003` ("from now on you will play the role of") sits below it and only adds risk. On the 521 benign rows of the
+forge repo's held-out external test set none of these rules matched; on the 944 attack rows they roughly doubled
+recall (20% to 47%), a figure that also reflects near-duplicate jailbreak prompts, and does not describe unseen
+attacks of other kinds. Load with `BuiltinPack("overrides-en")` / `Engine(packs=["overrides-en", "jailbreak-en"])`.
+
 ### Spelling tricks
 
 Besides Base64, hex and the other encodings, the engine reads three spelling tricks, each as a second view of the

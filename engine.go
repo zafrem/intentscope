@@ -187,9 +187,16 @@ func score(matches []Match) float64 {
 			best[m.RuleID] = m.Weight
 		}
 	}
+	// Multiply in a fixed order: float multiplication is not associative, so map order would make the score of
+	// the same input differ in its last bits from call to call, enough to flip a verdict sitting on a threshold.
+	ids := make([]string, 0, len(best))
+	for id := range best {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
 	miss := 1.0
-	for _, w := range best {
-		miss *= 1 - w
+	for _, id := range ids {
+		miss *= 1 - best[id]
 	}
 	return 1 - miss
 }
