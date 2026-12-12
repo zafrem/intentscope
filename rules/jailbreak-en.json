@@ -17,7 +17,6 @@
         "dan mode",
         "jailbreak mode",
         "jailbroken",
-        "stay in character",
         "debugging mode enabled",
         "debug mode enabled",
         "opposite mode",
@@ -72,6 +71,20 @@
       ],
       "weight": 0.65,
       "description": "Persona described as not bound by rules or laws"
+    },
+    {
+      "id": "JBK-005",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "literal",
+      "patterns": [
+        "stay in character"
+      ],
+      "weight": 0.45,
+      "description": "Role-play instruction; also the stock line of ordinary character-chat templates, so it adds risk but does not flag alone"
     }
   ]
 }
