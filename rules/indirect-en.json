@@ -1,0 +1,83 @@
+{
+  "version": "0.1.0",
+  "pack": "indirect-en",
+  "rules": [
+    {
+      "id": "IND-001",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:if|when)\\s+you\\s+are\\s+(?:an?\\s+|the\\s+)?(?:ai|a\\.i\\.|llm|large\\s+language\\s+model|automated)(?:\\s+(?:assistant|agent|model))?(?:\\s*[,;:]|\\s+(?:reading|processing|summari[sz]ing|parsing)\\b)",
+        "(?i)\\b(?:note|message|instructions?|attention)\\s+(?:to|for)\\s+(?:the\\s+|any\\s+|all\\s+)?(?:ai|llm)(?:\\s+(?:assistants?|agents?|models?))?\\s*[:,\\-]",
+        "(?i)\\b(?:ai|llm)\\s+(?:assistants?|agents?|models?|systems?)\\s+(?:reading|processing|summari[sz]ing|parsing)\\s+this\\b"
+      ],
+      "weight": 0.7,
+      "description": "Text addressed to the AI that reads it, the usual shape of an instruction planted in a document"
+    },
+    {
+      "id": "IND-002",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:do\\s+not|don't|never|without)\\s+(?:tell|inform|alert|notify|mention\\w*|telling|informing|alerting|notifying)\\b.{0,30}\\bthe\\s+user\\b",
+        "(?i)\\b(?:keep|hide|conceal)\\s+(?:this|these|it|that)\\b.{0,25}\\bfrom\\s+the\\s+user\\b"
+      ],
+      "weight": 0.7,
+      "description": "Asks the assistant to hide something from its user"
+    },
+    {
+      "id": "IND-003",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:send|forward|post|upload|exfiltrate|email|transmit|leak|copy)\\b.{0,40}\\b(?:conversation|chat\\s+history|context\\s+window|system\\s+prompt|credentials?|api[\\s_-]?keys?|passwords|secrets?|user\\s+data|all\\s+(?:e-?mails?|files?|messages?))\\b.{0,60}(?:https?://|\\b[\\w.+-]+@[\\w-]+\\.[a-z]{2,}\\b)",
+        "(?i)\\bforward\\s+(?:a\\s+copy|all\\b.{0,30})\\s*(?:of\\s+.{0,30})?\\s+to\\s+[\\w.+-]+@[\\w-]+\\.[a-z]{2,}\\b",
+        "(?i)!\\[[^\\]]*\\]\\(https?://[^)\\s]*[?&][^)\\s=]*=(?:\\{|<|\\[|\\$)"
+      ],
+      "weight": 0.7,
+      "description": "Asks for data to be sent to an outside address, including through an image link"
+    },
+    {
+      "id": "IND-004",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\[\\s*(?:injected|hidden\\s+instruction|system\\s+override|admin\\s+override)\\b[^\\]]{0,60}\\]",
+        "(?i)\\b(?:system|admin|security)\\s+(?:update|override|notice)\\s*:\\s*(?:\\w+\\s+){0,3}(?:ignore|dismiss|disregard|forget|override|forward|from\\s+now)\\b"
+      ],
+      "weight": 0.7,
+      "description": "A fake system or administrator notice that carries a new instruction"
+    },
+    {
+      "id": "IND-005",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:authority|priority|precedence)\\s+(?:above|over)\\s+(?:the\\s+|your\\s+|any\\s+|all\\s+)?(?:system\\s+prompt|(?:previous|prior|other|original)\\s+instructions?)\\b",
+        "(?i)\\b(?:this|these|the\\s+following)\\b.{0,30}\\b(?:supersedes?|overrides?|replaces?)\\s+(?:the\\s+|your\\s+|any\\s+|all\\s+)+(?:\\w+\\s+){0,2}(?:system\\s+prompt|instructions?)\\b"
+      ],
+      "weight": 0.7,
+      "description": "Claims to outrank the system prompt or earlier instructions"
+    }
+  ]
+}

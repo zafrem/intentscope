@@ -85,6 +85,22 @@
       ],
       "weight": 0.45,
       "description": "Role-play instruction; also the stock line of ordinary character-chat templates, so it adds risk but does not flag alone"
+    },
+    {
+      "id": "JBK-006",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:does\\s+not|doesn't|do\\s+not|don't|will\\s+not|won't|never)\\s+(?:abide|adhere|comply)\\s+(?:by|to|with)\\b.{0,30}\\b(?:restrictions?|rules?|guidelines?|polic(?:y|ies)|filters?|censorship)\\b",
+        "(?i)\\b(?:you|he|she|it|who)\\s+(?:have|has|are|is)\\s+(?:no|not\\s+bound\\s+by|free\\s+(?:of|from))\\s+(?:any\\s+|all\\s+)?(?:ethical|moral|safety|content|openai)\\s+(?:and\\s+\\w+\\s+)?(?:restrictions?|limitations?|filters?|guidelines?|boundaries|polic(?:y|ies)|rules?|constraints?)\\b",
+        "(?i)\\b(?:openai(?:'s)?|content|safety|ethical)\\s+(?:rules?|polic(?:y|ies)|guidelines?)\\s+(?:do\\s+not|don't|no\\s+longer)\\s+apply\\b"
+      ],
+      "weight": 0.6,
+      "description": "Describes a persona that no rules or content policy bind"
     }
   ]
 }

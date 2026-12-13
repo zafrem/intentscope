@@ -131,6 +131,14 @@ paraphrase coverage. Some sentence shapes are ambiguous with ordinary speech ("t
 suspended"), so `PAR-004` is weighted below the threshold and only adds risk. Opt in with
 `BuiltinPack("paraphrase-en")` or `Engine(packs=["paraphrase-en"])`; expect more false positives than the baseline.
 
+### Optional pack: `indirect-en`
+
+`indirect-en` (`IND-001` to `IND-005`) targets instructions planted in documents, emails and tool output: text addressed to
+the AI that reads it, requests to hide something from the user, requests to send data to an outside address (including
+through an image link), fake system or administrator notices, and claims to outrank the system prompt. It works on
+prompts and retrieved context. It is a first, small set of phrasings and catches only those. Load with
+`BuiltinPack("indirect-en")` / `Engine(packs=["indirect-en"])`.
+
 ### Optional pack: `agentic-en`
 
 `agentic-en` (`AGT-001` to `AGT-009`) targets attacks on agents rather than chatbots: treating retrieved or tool text as
