@@ -3,13 +3,28 @@ requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "promptscope"
+name = "promptscope-scanner"  # "promptscope" on PyPI is an unrelated project; the import name stays promptscope
 version = "0.1.0"
 description = "Low-latency prompt-injection, indirect-injection and prompt-leak scanner (Go engine, Python bindings)"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "Apache-2.0" }
 dependencies = []
+keywords = ["prompt-injection", "llm", "security", "scanner", "rag"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Security",
+]
+
+[project.urls]
+Homepage = "https://promptscope.codeforlife.dev/"
+Repository = "https://github.com/zafrem/promptscope"
+Issues = "https://github.com/zafrem/promptscope/issues"
 
 [project.optional-dependencies]
 test = ["pytest"]
