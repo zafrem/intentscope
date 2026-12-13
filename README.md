@@ -4,7 +4,7 @@ A small scanner for prompt injection, hidden instructions in retrieved text, and
 It uses rules and string matching only: no model, no network, no dependencies outside the Go standard
 library. It reports a score and where the matches are; your code decides what to do.
 
-Written in Go, with Python bindings. Showcase: <http://promptscope.codeforlife.dev/>
+Written in Go, with Python bindings. Showcase: <http://intentscope.codeforlife.dev/>
 
 > **Status: early draft (v0.1.0).** The built-in pack has seven example rules, not a vetted list. No detection
 > rate has been measured, and rule weights and thresholds are provisional. Licensed under [Apache 2.0](LICENSE).

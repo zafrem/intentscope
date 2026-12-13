@@ -22,7 +22,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://promptscope.codeforlife.dev/"
+Homepage = "https://intentscope.codeforlife.dev/"
 Repository = "https://github.com/zafrem/intentscope"
 Issues = "https://github.com/zafrem/intentscope/issues"
 
