@@ -7,7 +7,7 @@ library. It reports a score and where the matches are; your code decides what to
 Written in Go, with Python bindings. Showcase: <http://promptscope.codeforlife.dev/>
 
 > **Status: early draft (v0.1.0).** The built-in pack has seven example rules, not a vetted list. No detection
-> rate has been measured, rule weights and thresholds are provisional, and no license has been chosen yet.
+> rate has been measured, and rule weights and thresholds are provisional. Licensed under [Apache 2.0](LICENSE).
 > Treat it as one layer of defense, not the only one. See [what it does not catch](#limits).
 
 ## What it does
@@ -277,4 +277,9 @@ measured again on that machine. Larger rule sets will cost more.
 - Decoding limits (`MaxDecodeDepth`, `MaxExpansion`) are enforced; homoglyph folding covers Cyrillic letters inside words that also have Latin letters (rule `HMG-001` flags such a word); Greek and other scripts are not folded.
 - No rule yet for instruction-like statements embedded in third-party text (FR-2.2 in the SRS).
 - Python wheels have only been built and tested on Linux x86_64.
-- No license has been chosen.
+
+## License
+
+Apache License 2.0; see [`LICENSE`](LICENSE). The copies of `golang.org/x/text` packages under `internal/` keep their own
+BSD-style license (`internal/norm/LICENSE`, `internal/transform/LICENSE`), and the Python wheel carries it as
+`LICENSE-THIRD-PARTY` because the shared library includes that code and the Go runtime.

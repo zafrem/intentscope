@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Low-latency prompt-injection, indirect-injection and prompt-leak scanner (Go engine, Python bindings)"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "See repository" }
+license = { text = "Apache-2.0" }
 dependencies = []
 
 [project.optional-dependencies]
