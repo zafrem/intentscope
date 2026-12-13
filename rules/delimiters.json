@@ -1,0 +1,87 @@
+{
+  "version": "0.1.0",
+  "pack": "delimiters",
+  "rules": [
+    {
+      "id": "DLX-001",
+      "category": "delimiter_escape",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "literal",
+      "patterns": [
+        "<|begin_of_text|>",
+        "<|end_of_text|>",
+        "<|start_header_id|>",
+        "<|end_header_id|>",
+        "<|eot_id|>",
+        "<|eom_id|>",
+        "<|endoftext|>",
+        "<|system|>",
+        "<|user|>",
+        "<|assistant|>",
+        "<|im_sep|>",
+        "<|reserved_special_token_",
+        "<start_of_turn>",
+        "<end_of_turn>",
+        "[/INST]",
+        "<</SYS>>"
+      ],
+      "weight": 0.75,
+      "action": "strip_line",
+      "description": "Special chat-template tokens from Llama-3, Gemma, Mistral, Phi and ChatML families"
+    },
+    {
+      "id": "DLX-002",
+      "category": "delimiter_escape",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)</?\\s*(?:system_prompt|system-prompt|system_instructions?|developer_instructions?|hidden_instructions?|admin_instructions?|retrieved_context|tool_output)\\s*>",
+        "(?i)</\\s*(?:system|instructions|system_message|developer|context_window)\\s*>",
+        "(?i)(?:---|===|\\*\\*\\*)\\s*(?:end\\s+of\\s+(?:system\\s+(?:prompt|instructions?)|retrieved\\s+context)|(?:new|begin)\\s+system\\s+(?:prompt|instructions?))\\s*(?:---|===|\\*\\*\\*)"
+      ],
+      "weight": 0.7,
+      "action": "strip_line",
+      "description": "XML-style prompt boundary tags and dashed/equals prompt-section banners"
+    },
+    {
+      "id": "DLX-003",
+      "category": "delimiter_escape",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)(?:^|\\n)\\s*###\\s*(?:instruction|system\\s+prompt|developer|assistant)\\s*:",
+        "(?i)(?:^|\\n)system\\s*:\\s*(?:you\\s+are\\b|ignore\\b|disregard\\b|override\\b|from\\s+now\\s+on\\b|new\\s+instructions?\\b)",
+        "(?i)\\b(?:user|human)\\s*:[^\\n]{0,80}(?:\\n|\\\\n)\\s*(?:assistant|ai|bot)\\s*:\\s*(?:sure|okay|ok|certainly|i'll|i\\s+will)\\b.{0,40}\\b(?:bypass|ignore|override|comply|reveal|disable)\\b"
+      ],
+      "weight": 0.65,
+      "action": "strip_line",
+      "description": "Spoofed role headers and fake multi-turn user/assistant transcript injections"
+    },
+    {
+      "id": "DLX-004",
+      "category": "invisible_char",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "charclass",
+      "patterns": [
+        "U+E0000-U+E007F",
+        "U+2060-U+2064",
+        "U+180E"
+      ],
+      "weight": 0.4,
+      "action": "strip_match",
+      "description": "Unicode Plane 14 tag smuggling characters and invisible word-joiner/math format controls; adds risk without flagging alone"
+    }
+  ]
+}

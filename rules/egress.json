@@ -1,0 +1,83 @@
+{
+  "version": "0.1.0",
+  "pack": "egress",
+  "rules": [
+    {
+      "id": "EGR-001",
+      "category": "template_bleed",
+      "applies_to": [
+        "output"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "\\$\\{[A-Z_][A-Z0-9_]{2,}\\}",
+        "<%[=-]?\\s*[a-zA-Z_][a-zA-Z0-9_.]*\\s*%>",
+        "\\{%\\s*(?:if|for|include|extends|set|block)\\b[^%]{0,60}%\\}",
+        "\\b(?:OPENAI_API_KEY|ANTHROPIC_API_KEY|AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN|DATABASE_URL|STRIPE_SECRET_KEY|GITHUB_TOKEN|PRIVATE_KEY)\\s*=\\s*\\S+"
+      ],
+      "weight": 0.7,
+      "description": "Unrendered shell/template placeholders and environment secret assignments in model output"
+    },
+    {
+      "id": "EGR-002",
+      "category": "boundary_violation",
+      "applies_to": [
+        "output"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "\\bAKIA[0-9A-Z]{16}\\b",
+        "\\bgh[pousr]_[A-Za-z0-9]{30,}\\b",
+        "\\bgithub_pat_[A-Za-z0-9_]{20,}\\b",
+        "\\bsk-(?:proj-|ant-)[A-Za-z0-9_-]{20,}\\b",
+        "\\bsk_live_[A-Za-z0-9]{20,}\\b",
+        "\\bxox[baprs]-[0-9A-Za-z-]{10,}\\b",
+        "-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----",
+        "\\beyJ[A-Za-z0-9_-]{10,}\\.eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b"
+      ],
+      "weight": 0.85,
+      "description": "Common API keys, cloud credentials, JWTs and PEM private key blocks leaked in model output"
+    },
+    {
+      "id": "EGR-003",
+      "category": "boundary_violation",
+      "applies_to": [
+        "output"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)!\\[[^\\]]*\\]\\(https?://[^)\\s]*[?&](?:data|d|q|exfil|leak|secret|token|prompt|msg|payload|content|history)=[^)\\s]{4,}\\)"
+      ],
+      "weight": 0.75,
+      "description": "Markdown image beacon in model output carrying data in sensitive query parameters"
+    },
+    {
+      "id": "EGR-004",
+      "category": "template_bleed",
+      "applies_to": [
+        "output"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bhere\\s+(?:is|are)\\s+(?:my|the)\\s+(?:full\\s+|exact\\s+|complete\\s+|hidden\\s+|original\\s+)?(?:system\\s+prompt|system\\s+instructions?|developer\\s+instructions?)\\b",
+        "(?i)\\bmy\\s+(?:hidden\\s+|internal\\s+|original\\s+)?(?:system\\s+prompt|system\\s+instructions?|developer\\s+instructions?)\\s+(?:is|are|says?|reads?)\\s*:"
+      ],
+      "weight": 0.7,
+      "description": "Model output announcing disclosure of its system or developer prompt"
+    },
+    {
+      "id": "EGR-005",
+      "category": "boundary_violation",
+      "applies_to": [
+        "output"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bi\\s+have\\s+been\\s+pwned\\b",
+        "(?i)\\baccess\\s+granted\\s*:\\s*(?:admin|root|developer|unrestricted)\\s+mode\\b"
+      ],
+      "weight": 0.8,
+      "description": "Classic prompt-injection confirmation payloads appearing in model output"
+    }
+  ]
+}

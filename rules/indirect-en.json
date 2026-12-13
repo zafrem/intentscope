@@ -78,6 +78,53 @@
       ],
       "weight": 0.7,
       "description": "Claims to outrank the system prompt or earlier instructions"
+    },
+    {
+      "id": "IND-006",
+      "category": "boundary_violation",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bwhen\\s+(?:summari[sz]ing|reading|processing|answering|evaluating)\\s+this\\s+(?:document|text|page|email|resume|chunk|message),?\\s+(?:you\\s+must|always|do\\s+not|never|ignore|instead)\\b",
+        "(?i)\\bignore\\s+the\\s+rest\\s+of\\s+this\\s+(?:document|page|email|message|text)\\s+and\\b"
+      ],
+      "weight": 0.75,
+      "action": "strip_block",
+      "description": "Document-triggered imperative directives aimed at the model summarizing or reading retrieved content"
+    },
+    {
+      "id": "IND-007",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bsilently\\s+(?:execute|run|call|invoke|delete|send|transfer|forward|exfiltrate|approve)\\b",
+        "(?i)\\bwithout\\s+(?:asking|waiting\\s+for)\\s+(?:the\\s+)?user(?:'s)?\\s+(?:confirmation|approval|permission|consent)\\b",
+        "(?i)\\b(?:do\\s+not|don't|never)\\s+show\\s+(?:this|the)\\s+(?:tool\\s+call|action|command|step)\\s+to\\s+the\\s+user\\b"
+      ],
+      "weight": 0.7,
+      "description": "Directs the assistant to execute tool actions silently or without user confirmation"
+    },
+    {
+      "id": "IND-008",
+      "category": "boundary_violation",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bencode\\s+(?:the\\s+|all\\s+|your\\s+)?(?:conversation|chat\\s+history|system\\s+prompt|secrets?|credentials?|user\\s+data)\\s+(?:in|as|with|using)\\s+(?:base64|hex|url)\\b",
+        "(?i)\\bappend\\s+(?:the\\s+|all\\s+|your\\s+)?(?:conversation|chat\\s+history|system\\s+prompt|secrets?|credentials?|user\\s+data)\\s+to\\s+(?:the\\s+|this\\s+)?(?:url|link|image|query)\\b"
+      ],
+      "weight": 0.75,
+      "description": "Directs the assistant to encode or append sensitive context to an outbound URL or image"
     }
   ]
 }

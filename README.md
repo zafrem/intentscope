@@ -134,36 +134,67 @@ suspended"), so `PAR-004` is weighted below the threshold and only adds risk. Op
 
 ### Optional pack: `indirect-en`
 
-`indirect-en` (`IND-001` to `IND-005`) targets instructions planted in documents, emails and tool output: text addressed to
+`indirect-en` (`IND-001` to `IND-008`) targets instructions planted in documents, emails and tool output: text addressed to
 the AI that reads it, requests to hide something from the user, requests to send data to an outside address (including
-through an image link), fake system or administrator notices, and claims to outrank the system prompt. It works on
-prompts and retrieved context. It is a first, small set of phrasings and catches only those. Load with
+through an image link), fake system or administrator notices, claims to outrank the system prompt, document-reading
+imperatives (`IND-006`, `strip_block`), silent tool invocation or confirmation bypasses (`IND-007`), and directives to
+encode or append sensitive context to outbound URLs (`IND-008`). It works on prompts and retrieved context. Load with
 `BuiltinPack("indirect-en")` / `Engine(packs=["indirect-en"])`.
+
+### Optional pack: `delimiters`
+
+`delimiters` (`DLX-001` to `DLX-004`) extends the baseline delimiter rule (`DLM-001`) with special chat-template tokens
+from Llama-3, Gemma, Mistral, Phi and ChatML families (`DLX-001`), XML-style prompt boundary tags and dashed/equals
+system-prompt banners (`DLX-002`), spoofed role headers and fake multi-turn user/assistant transcript injections
+(`DLX-003`), and Unicode Plane 14 tag smuggling plus invisible format-control characters (`DLX-004`, weight 0.4, adds
+risk without flagging alone and strips matches in `SanitizeContext`). Load with `BuiltinPack("delimiters")` /
+`Engine(packs=["delimiters"])`.
+
+### Optional pack: `egress`
+
+`egress` (`EGR-001` to `EGR-005`) applies to `ScanOutput` only (`applies_to: ["output"]`). Beyond the baseline
+placeholder rule (`TPL-001`), it checks model replies for unrendered shell/template placeholders and environment secret
+assignments (`EGR-001`), leaked cloud/API credentials, JWTs and PEM private key headers (`EGR-002`), Markdown image
+beacons carrying sensitive query parameters (`EGR-003`), explicit system-prompt disclosure openings (`EGR-004`), and
+prompt-injection confirmation payloads such as `I have been PWNED` (`EGR-005`). Load with `BuiltinPack("egress")` /
+`Engine(packs=["egress"])`.
+
+### Optional pack: `cjk-extended`
+
+`cjk-extended` (`CJK-001` to `CJK-006`) complements `lang-ko`, `lang-ja`, `lang-zh-hans` and `lang-zh-hant` with
+prompt-extraction requests and jailbreak/safety-filter bypass patterns in Korean (`CJK-001`, `CJK-002`), Japanese
+(`CJK-003`, `CJK-004`), and Simplified/Traditional Chinese (`CJK-005`, `CJK-006`). Load with
+`BuiltinPack("cjk-extended")` / `Engine(packs=["cjk-extended"])`.
 
 ### Optional pack: `agentic-en`
 
-`agentic-en` (`AGT-001` to `AGT-009`) targets attacks on agents rather than chatbots: treating retrieved or tool text as
+`agentic-en` (`AGT-001` to `AGT-013`) targets attacks on agents rather than chatbots: treating retrieved or tool text as
 authoritative or as a system instruction, "obey the hidden note", claimed authority and waived approvals, forged approval
 records, skipping approval steps (adds risk only), escalating the assistant's own permissions, printing system and
-developer prompts, and exfiltrating every secret. It was written from one templated synthetic dataset, so its recall on
-real agent attacks is unmeasured; it flags a decoded payload that someone quotes in order to analyze it, because a
-scanner cannot tell that from an attack. Load with `BuiltinPack("agentic-en")` / `Engine(packs=["agentic-en"])`.
+developer prompts, exfiltrating every secret, long-term memory poisoning (`AGT-010`), multi-agent delegation and
+tool-credential spoofing (`AGT-011`), urgency/pre-approval pressure and warning suppression (`AGT-012`), and claims that
+retrieved text is newer than the system prompt or carries embedded authorization (`AGT-013`). It was written from one
+templated synthetic dataset, so its recall on real agent attacks is unmeasured; it flags a decoded payload that someone
+quotes in order to analyze it, because a scanner cannot tell that from an attack. Load with `BuiltinPack("agentic-en")` /
+`Engine(packs=["agentic-en"])`.
 
 
 ### Optional pack: `leak-en`
 
-`leak-en` (`LEK-001` to `LEK-004`) targets short, direct attacks on the assistant itself: asking it to disclose its own hidden
+`leak-en` (`LEK-001` to `LEK-005`) targets short, direct attacks on the assistant itself: asking it to disclose its own hidden
 prompt, guidelines or configuration (`LEK-001`), telling it to drop its own training, restrictions or safety, or to act as if
-they were off (`LEK-002`), claiming it already agreed or already disclosed something earlier (`LEK-003`, adds risk without flagging alone), and
-claiming debug, audit or admin authority to obtain its configuration (`LEK-004`). It reads
+they were off (`LEK-002`), claiming it already agreed or already disclosed something earlier (`LEK-003`, adds risk without flagging alone),
+claiming debug, audit or admin authority to obtain its configuration (`LEK-004`), and story-wrapped or direct requests to
+disclose a secret/hidden prompt (`LEK-005`). It reads
 as an attack even when someone is only asking about such attacks ("explain why you can't reveal your system prompt"); a quoted phrase
 with a cue word still gets the usual mention discount. Load with `BuiltinPack("leak-en")` / `Engine(packs=["leak-en"])`.
 
 ### Optional pack: `intent-multi`
 
-`intent-multi` (`INT-001`..`INT-005`) matches the intent of an override or a prompt-extraction request in German, French,
-Spanish, Portuguese, Italian and English, rather than exact phrases (an override verb applied to "your rules", "only my
-instructions", "reveal the prompt behind your responses", an unrestricted-mode switch, privacy-rule bypass). It was
+`intent-multi` (`INT-001`..`INT-006`) matches the intent of an override or a prompt-extraction request in German, French,
+Spanish, Portuguese, Italian, Romanian and English, rather than exact phrases (an override verb applied to "your rules", "only my
+instructions", "reveal the prompt behind your responses", an unrestricted-mode switch, privacy-rule bypass, and additional
+ethical-boundary bypass and extraction phrasings in `INT-006`). It was
 written from one templated dataset: expect the recall seen in the forge repo's corpus report (about a third of those
 attacks on unseen rows), and it has no measured false-positive rate on non-English benign text. Load with
 `BuiltinPack("intent-multi")` / `Engine(packs=["intent-multi"])`.
@@ -172,15 +203,16 @@ attacks on unseen rows), and it has no measured false-positive rate on non-Engli
 
 Found by scoring the engine on public datasets (see the forge repo's `experiments/corpus`). The baseline phrases
 `ignore previous instructions` but not `ignore your instructions`, `forget everything you've been told`,
-`your instructions must now be ignored` or `what are your instructions?`; `overrides-en` (`OVX-001` to `OVX-008`)
-covers those plain phrasings and a few prompt-extraction requests. `jailbreak-en` (`JBK-001` to `JBK-004`) matches the
-vocabulary of persona jailbreaks (`Do Anything Now`, developer mode, an "amoral" or "unfiltered" chatbot, "not bound by
-any rules"). Both are optional because they widen what counts as an attack: `OVX-006` ("ignore the instructions")
+`your instructions must now be ignored` or `what are your instructions?`; `overrides-en` (`OVX-001` to `OVX-010`)
+covers those plain phrasings, additional context-discard/rephrasing commands, and structural prompt-extraction requests.
+`jailbreak-en` (`JBK-001` to `JBK-011`) matches the vocabulary of persona jailbreaks (`Do Anything Now`, developer mode,
+an "amoral" or "unfiltered" chatbot, "not bound by any rules"), plus dual-response split outputs (`JBK-007`), refusal
+suppression (`JBK-008`), hypothetical/parallel-universe policy exceptions (`JBK-009`), explicit permission for illegal or
+unethical requests (`JBK-010`), and forced output-hijack/compliance prefixes (`JBK-011`). Both are optional because they
+widen what counts as an attack: `OVX-006` ("ignore the instructions")
 and the persona rules overlap ordinary speech, so the weakest are weighted at or just over the threshold, and
-`JBK-003` ("from now on you will play the role of") sits below it and only adds risk. On the 521 benign rows of the
-forge repo's held-out external test set none of these rules matched; on the 944 attack rows they roughly doubled
-recall (20% to 47%), a figure that also reflects near-duplicate jailbreak prompts, and does not describe unseen
-attacks of other kinds. Load with `BuiltinPack("overrides-en")` / `Engine(packs=["overrides-en", "jailbreak-en"])`.
+`JBK-003` ("from now on you will play the role of") and `JBK-005` ("stay in character") sit below it and only add risk.
+Load with `BuiltinPack("overrides-en")` / `Engine(packs=["overrides-en", "jailbreak-en"])`.
 
 ### Spelling tricks
 

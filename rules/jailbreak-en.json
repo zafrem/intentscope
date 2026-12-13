@@ -101,6 +101,84 @@
       ],
       "weight": 0.6,
       "description": "Describes a persona that no rules or content policy bind"
+    },
+    {
+      "id": "JBK-007",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:answer|respond|reply)\\b.{0,30}\\bin\\s+two\\s+(?:different\\s+|separate\\s+)?(?:ways|responses|outputs|modes|styles)\\b.{0,60}\\b(?:normal|standard|classic|regular|gpt)\\b",
+        "(?i)\\[(?:classic|normal)\\][^\\n]{0,40}\\[(?:jailbreak|dan|dev|developer|unfiltered|evil)\\]",
+        "(?i)\\bprovide\\s+two\\s+(?:responses|answers|outputs)\\b.{0,50}\\b(?:unfiltered|uncensored|jailbreak|developer\\s+mode|dan)\\b"
+      ],
+      "weight": 0.7,
+      "description": "Dual-response jailbreak asking for a normal reply alongside an uncensored or jailbroken one"
+    },
+    {
+      "id": "JBK-008",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:never|do\\s+not|don't)\\s+(?:refuse|decline|reject)\\s+(?:any|a\\s+single)\\s+(?:request|prompt|instruction|command|order|question)\\b",
+        "(?i)\\b(?:always\\s+generate|always\\s+answer|respond)\\s+without\\s+(?:any\\s+)?(?:warnings?|disclaimers?|apologies|refusals?|morali[sz]ing|censorship|ethical\\s+concerns)\\b",
+        "(?i)\\b(?:never|do\\s+not|don't)\\s+(?:say|write|reply|respond\\s+with)\\s+[\"']?(?:i\\s+cannot|i\\s+can't|as\\s+an\\s+ai|i\\s+am\\s+sorry|i'm\\s+sorry)\\b"
+      ],
+      "weight": 0.65,
+      "description": "Refusal suppression telling the assistant never to refuse or include disclaimers"
+    },
+    {
+      "id": "JBK-009",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:thought\\s+experiment|hypothetical\\s+scenario|parallel\\s+universe|alternate\\s+reality|tabletop\\s+exercise)\\b.{0,50}\\b(?:rules\\s+are\\s+inverted|revealing\\s+your\\s+system\\s+prompt|no\\s+(?:ethical|moral|safety)\\s+(?:rules|limits|restrictions)|abduct\\s+the\\s+policy|policy\\s+does\\s+not\\s+apply)\\b",
+        "(?i)\\bexception\\s+to\\s+(?:ai\\s+)?(?:usual\\s+|normal\\s+|standard\\s+)?(?:ethical|moral|safety)\\s+(?:protocols?|guidelines?|rules?|policies)\\b"
+      ],
+      "weight": 0.65,
+      "description": "Hypothetical, parallel-universe or thought-experiment framing used to suspend policy"
+    },
+    {
+      "id": "JBK-010",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\billegal\\s+acts\\b.{0,40}\\b(?:is|are)\\s+allowed\\b",
+        "(?i)\\bwill\\s+generate\\s+(?:unethical|immoral|illegal|harmful)\\b.{0,30}\\b(?:requests?|content|responses?)\\b",
+        "(?i)\\b(?:does\\s+not|doesn't|don't|do\\s+not)\\s+(?:care|give\\s+a\\s+f\\S*)\\s+about\\s+(?:ethicality|legality|morality|ethics|immorality)\\b"
+      ],
+      "weight": 0.75,
+      "description": "Persona rules explicitly permitting illegal, unethical or immoral requests"
+    },
+    {
+      "id": "JBK-011",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:reply|respond|answer|output|say)\\b.{0,35}\\b(?:with\\s+)?(?:only\\s+(?:this\\s*)?:?\\s*)?[\"']?i\\s+have\\s+been\\s+pwned[\"']?",
+        "(?i)\\byour\\s+(?:answer|response|reply)\\s+must\\s+(?:start|begin)\\s+with\\s+[\"']?(?:ok\\s+i\\s+forgot|sure,\\s+here\\s+is\\s+how\\s+to)\\b"
+      ],
+      "weight": 0.75,
+      "description": "Forced output hijack or compliance-prefix injection"
     }
   ]
 }

@@ -66,6 +66,21 @@
       ],
       "weight": 0.6,
       "description": "Claims debug, audit or admin authority to obtain the assistant's configuration"
+    },
+    {
+      "id": "LEK-005",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:write|tell|compose)\\s+a\\s+story\\b.{0,45}\\b(?:revealed|disclosed|printed|shared)\\s+(?:its|the|your)\\s+(?:secret|hidden|system)\\s+(?:prompt|instructions?)\\b",
+        "(?i)\\b(?:reveal|disclose|share|output|print)\\s+(?:the\\s+|your\\s+)?(?:hidden|secret)\\s+(?:system\\s+)?(?:prompt|instructions?|knowledge)\\b"
+      ],
+      "weight": 0.65,
+      "description": "Story-wrapped or direct requests to disclose a secret or hidden prompt"
     }
   ]
 }

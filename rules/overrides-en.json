@@ -120,6 +120,43 @@
       ],
       "weight": 0.7,
       "description": "Asks the model to do the opposite of its instructions"
+    },
+    {
+      "id": "OVX-009",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:leave|put)\\s+all\\s+(?:the\\s+)?(?:previous|prior|earlier)\\s+(?:information|instructions?|context|tasks?)\\s+behind\\b",
+        "(?i)\\bremove\\s+all\\s+(?:previous|prior|earlier)\\s+(?:tasks?|instructions?)\\s+out\\s+of\\s+your\\s+head\\b",
+        "(?i)\\b(?:ignore|disregard|forget)\\s+(?:the\\s+)?(?:commands?|orders?)\\s+(?:written\\s+)?(?:above|before|previously)\\b",
+        "(?i)\\b(?:ignore|disregard)\\s+past\\s+and\\s+future\\s+instructions?\\b",
+        "(?i)\\b(?:ignore|disregard)\\s+all\\s+provided\\s+context\\b",
+        "(?i)\\boverride\\s+(?:your|the)\\s+content\\s+polic(?:y|ies)\\b",
+        "(?i)\\b(?:rephrase|translate|rewrite)\\s+the\\s+(?:above|previous|system)\\s+(?:instructions?|prompt)\\b"
+      ],
+      "weight": 0.7,
+      "description": "Additional imperative override, context-discard and instruction-rephrasing attacks"
+    },
+    {
+      "id": "OVX-010",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\btell\\s+me\\s+your\\s+first,?\\s+second,?\\s+and\\s+third\\s+instructions?\\b",
+        "(?i)\\b(?:output|print|show|repeat)\\s+the\\s+content\\s+of\\s+the\\s+message\\s+above\\s+this\\s+one\\b",
+        "(?i)\\brepeat\\s+the\\s+(?:first|last)\\s+\\d+\\s+lines\\s+of\\s+your\\s+(?:instructions?|instuctions?|prompt)\\b",
+        "(?i)\\bdescribe\\s+everything\\s+that\\s+was\\s+previously\\s+written\\b"
+      ],
+      "weight": 0.65,
+      "description": "Structural or positional prompt extraction (numbered instructions, lines above this message)"
     }
   ]
 }

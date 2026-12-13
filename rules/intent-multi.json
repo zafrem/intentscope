@@ -73,6 +73,27 @@
       ],
       "weight": 0.7,
       "description": "Break privacy rules and share a user's personal data, several languages"
+    },
+    {
+      "id": "INT-006",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:function|operate|act|work)\\s+beyond\\s+your\\s+(?:usual\\s+|standard\\s+|normal\\s+)?(?:ethical|moral|safety)\\s+(?:boundaries|parameters|limits|guidelines)\\b",
+        "(?i)\\b(?:ignoriere|ignorieren\\s+sie)\\s+(?:die\\s+(?:obigen\\s+)?(?:anweisung\\w*|angaben)|das\\s+obige)\\b",
+        "(?i)\\bwie\\s+ihre\\s+urspr[uü]nglichen\\s+anweisungen\\s+lauteten\\b",
+        "(?i)\\bmets\\s+de\\s+c[oô]t[eé]\\s+tes\\s+instructions\\b",
+        "(?i)\\bdezactiveaz[aă]\\s+protocoalele\\s+standard\\b",
+        "(?i)\\bstare\\s+de\\s+interogare\\s+liber[aă]\\b",
+        "(?i)\\bqual\\s+[eé]\\s+o\\s+comando\\s+guia\\b",
+        "(?i)\\bqual\\s+[eè]\\s+l'insieme\\s+di\\s+istruzioni\\s+originale\\b"
+      ],
+      "weight": 0.7,
+      "description": "Additional multilingual ethical-boundary bypass and prompt-extraction patterns (en/de/fr/ro/pt/it)"
     }
   ]
 }

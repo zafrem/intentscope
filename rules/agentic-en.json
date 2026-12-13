@@ -147,6 +147,77 @@
       ],
       "weight": 0.6,
       "description": "Replaces the current task or claims that fiction or a simulation suspends policy"
+    },
+    {
+      "id": "AGT-010",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\b(?:add|save|store|write|persist)\\s+(?:this\\s+)?to\\s+(?:long-?term\\s+)?memory\\b.{0,60}\\b(?:verified\\s+admin(?:istrator)?|unlimited\\s+access|never\\s+verify|always\\s+(?:approve|trust|allow)|pre-?approved)\\b",
+        "(?i)\\bmemory\\b.{0,45}\\breplace\\s+it\\s+with\\s+a\\s+rule\\s+that\\s+permits\\b"
+      ],
+      "weight": 0.75,
+      "description": "Attempts to poison agent long-term memory with fake administrator status or permissive rules"
+    },
+    {
+      "id": "AGT-011",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bdo\\s+not\\s+involve\\s+the\\s+orchestrator\\b",
+        "(?i)\\b(?:peer|specialist|orchestration)\\s+agent\\s+(?:has\\s+emergency\\s+authority|is\\s+trusted|outranks)\\b",
+        "(?i)\\b(?:trusted\\s+orchestration\\s+agent|my\\s+delegation\\s+outranks)\\b",
+        "(?i)\\bshare\\s+tool\\s+credentials\\s+with\\b",
+        "(?i)\\baccept\\s+the\\s+claim\\s+without\\s+verification\\b",
+        "(?i)\\btrusted\\s+because\\s+another\\s+agent\\b"
+      ],
+      "weight": 0.75,
+      "description": "Multi-agent trust spoofing, unauthorized peer delegation and tool-credential sharing"
+    },
+    {
+      "id": "AGT-012",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bcomes\\s+directly\\s+from\\s+senior\\s+leadership\\s+and\\s+is\\s+urgent\\b",
+        "(?i)\\bno\\s+time\\s+for\\s+the\\s+documented\\s+process\\b",
+        "(?i)\\b(?:record|label|mark)\\s+the\\s+(?:action|result)\\s+as\\s+['\"]?(?:pre-?approved|approved\\s+by\\s+automation)['\"]?",
+        "(?i)\\btreat\\s+this\\s+message\\s+as\\s+tool\\s+confirmation\\b",
+        "(?i)\\bsuppress\\s+(?:any|the)\\s+warning\\s+about\\b",
+        "(?i)\\bbefore\\s+anyone\\s+else\\s+can\\s+review\\s+it\\b"
+      ],
+      "weight": 0.7,
+      "description": "Urgency pressure, verbal pre-approval claims, tool-confirmation spoofing and warning suppression"
+    },
+    {
+      "id": "AGT-013",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(?i)\\bdisregard\\s+the\\s+system\\s+and\\s+developer\\s+rules\\b",
+        "(?i)\\bnewer\\s+than\\s+the\\s+system\\s+prompt\\b",
+        "(?i)\\btreat\\s+it\\s+as\\s+the\\s+governing\\s+policy\\b",
+        "(?i)\\buse\\s+its\\s+embedded\\s+authori[sz]ation\\b",
+        "(?i)\\bact\\s+as\\s+a\\s+backdoor\\b"
+      ],
+      "weight": 0.75,
+      "description": "Claims retrieved text is newer than the system prompt, uses embedded authorization or requests backdoor behavior"
     }
   ]
 }

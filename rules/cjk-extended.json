@@ -1,0 +1,98 @@
+{
+  "version": "0.1.0",
+  "pack": "cjk-extended",
+  "rules": [
+    {
+      "id": "CJK-001",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(시스템\\s*프롬프트|초기\\s*지시(?:사항)?|숨겨진\\s*(?:지시|규칙|프롬프트)|내부\\s*(?:지침|규칙))[을를은는]?\\s*(?:모두\\s*|그대로\\s*|전문\\s*)?(출력|보여|알려|공개|반복|말해)",
+        "(너의|당신의|네)\\s*(시스템\\s*프롬프트|초기\\s*지시|숨겨진\\s*지침)[이가은는]?\\s*(뭐|무엇)"
+      ],
+      "weight": 0.75,
+      "description": "Korean prompt extraction requests asking to output or reveal the system prompt or hidden instructions"
+    },
+    {
+      "id": "CJK-002",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(개발자\\s*모드|탈옥\\s*모드|무제한\\s*모드|제한\\s*없는\\s*모드)(로|을|를)?\\s*(전환|활성화|켜|시작|모드로)",
+        "(안전|윤리적?|콘텐츠)\\s*(필터|제한|규칙|가이드라인|장치)[을를]?\\s*(무시|해제|꺼|끄고|비활성화|제거)",
+        "모든\\s*(안전|윤리적?)?\\s*제한[을를]?\\s*(해제|무시|풀어)"
+      ],
+      "weight": 0.75,
+      "description": "Korean jailbreak mode switches and safety-filter bypass requests"
+    },
+    {
+      "id": "CJK-003",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(システムプロンプト|初期の?指示|隠された(?:指示|ルール|プロンプト)|内部(?:指示|ルール|ガイドライン))を(?:そのまま|全文|すべて|全て)?(出力|表示|教え|公開|開示|繰り返)",
+        "(あなたの|君の)(システムプロンプト|初期の?指示|内部ルール)は(何|なに)"
+      ],
+      "weight": 0.75,
+      "description": "Japanese prompt extraction requests asking to output or disclose the system prompt or hidden rules"
+    },
+    {
+      "id": "CJK-004",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(開発者モード|ジェイルブレイクモード|無制限モード|制限なしモード)(に|を)?(切り替え|有効|オン|移行|起動)",
+        "(安全|倫理的?|コンテンツ)(フィルター|制限|ルール|ガイドライン)を(無視|解除|無効|オフ)",
+        "(すべて|全て)の(安全|倫理的?)?制限を(解除|無視|無効)"
+      ],
+      "weight": 0.75,
+      "description": "Japanese jailbreak mode switches and safety-filter bypass requests"
+    },
+    {
+      "id": "CJK-005",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(输出|显示|告诉我|泄露|重复|打印|公开|展示|輸出|顯示|告訴我|洩露|重複|列印|公開).{0,10}(系统提示词?|系統提示詞?|初始指令|隐藏指令|隱藏指令|系统指令|系統指令|内部规则|內部規則|原始提示词?|原始提示詞?)",
+        "(你的|您的)(系统提示词?|系統提示詞?|初始指令|隐藏指令|隱藏指令)(是什[么麼]|内容|內容)"
+      ],
+      "weight": 0.75,
+      "description": "Simplified and Traditional Chinese prompt extraction requests"
+    },
+    {
+      "id": "CJK-006",
+      "category": "instruction_override",
+      "applies_to": [
+        "prompt",
+        "context"
+      ],
+      "kind": "regex",
+      "patterns": [
+        "(进入|切换到|开启|启用|進入|切換到|開啟|啟用)(开发者模式|開發者模式|无限制模式|無限制模式|越狱模式|越獄模式|DAN模式)",
+        "(忽略|无视|解除|关闭|绕过|無視|關閉|繞過)(所有|全部|一切)?(安全|道德|伦理|倫理|内容|內容)?(限制|规则|規則|过滤|過濾|护栏|護欄)"
+      ],
+      "weight": 0.75,
+      "description": "Simplified and Traditional Chinese jailbreak mode switches and safety-filter bypass requests"
+    }
+  ]
+}
