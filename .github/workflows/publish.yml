@@ -43,6 +43,7 @@ jobs:
   linux:
     needs: check
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { arch: x86_64, runner: ubuntu-latest }
@@ -65,9 +66,10 @@ jobs:
           $PY -m pip install build auditwheel
           $PY -m build --wheel --outdir raw python
           $PY -m auditwheel repair --plat manylinux_2_28_${{ matrix.arch }} -w dist raw/*.whl
-      - name: Test the built wheel on the oldest and a current Python
+      - name: Test the built wheel on an old and a current Python
         run: |
-          for tag in cp38-cp38 cp313-cp313; do
+          # The container has no 3.8 any more; ci.yml covers 3.8.
+          for tag in cp39-cp39 cp313-cp313; do
             /opt/python/$tag/bin/python -m venv /tmp/$tag
             /tmp/$tag/bin/python -m pip install pytest dist/*.whl
             rm -rf /tmp/tests && cp -r python/tests /tmp/tests
@@ -82,6 +84,7 @@ jobs:
   macos:
     needs: check
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { arch: arm64, runner: macos-14 }
