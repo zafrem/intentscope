@@ -1,6 +1,6 @@
 name: Publish package
 
-# Builds one wheel per platform, tests each installed wheel and publishes to PyPI as "promptscope-scanner".
+# Builds one wheel per platform, tests each installed wheel and publishes to PyPI as "intentscope".
 #   - Publishing a GitHub Release  -> uploads to PyPI.
 #   - Manual run (workflow_dispatch) -> uploads to TestPyPI for a dry run.
 # Auth via API tokens stored as GitHub secrets:
@@ -32,7 +32,7 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME does not match version $version"
             exit 1
           fi
-          grep -qx "__version__ = \"$version\"" python/src/promptscope/__init__.py || {
+          grep -qx "__version__ = \"$version\"" python/src/intentscope/__init__.py || {
             echo "::error::__version__ does not match version $version"; exit 1; }
       - uses: actions/setup-go@v5
         with:
@@ -92,7 +92,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       MACOSX_DEPLOYMENT_TARGET: "13.0" # the oldest macOS current Go supports
-      PROMPTSCOPE_WHEEL_PLAT: macosx_13_0_${{ matrix.arch }}
+      INTENTSCOPE_WHEEL_PLAT: macosx_13_0_${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5

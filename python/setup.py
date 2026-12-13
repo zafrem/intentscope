@@ -22,7 +22,7 @@ class Py3Wheel(bdist_wheel):
         plat = super().get_tag()[2]
         if plat.endswith("universal2"):  # a universal Python does not make the Go library universal
             plat = plat.replace("universal2", platform.machine())
-        return "py3", "none", os.environ.get("PROMPTSCOPE_WHEEL_PLAT", plat)
+        return "py3", "none", os.environ.get("INTENTSCOPE_WHEEL_PLAT", plat)
 
 
 setup(distclass=BinaryDistribution, cmdclass={"bdist_wheel": Py3Wheel})

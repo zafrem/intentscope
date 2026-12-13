@@ -1,4 +1,4 @@
-package promptscope
+package intentscope
 
 import (
 	"encoding/base64"

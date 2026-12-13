@@ -1,4 +1,4 @@
-package promptscope
+package intentscope
 
 import (
 	"bytes"
@@ -149,7 +149,7 @@ func (rs *RuleSet) Len() int { return len(rs.rules) }
 func BaselineRules() *RuleSet {
 	rs, err := LoadRules(bytes.NewReader(baselineJSON))
 	if err != nil {
-		panic("promptscope: embedded baseline rules are invalid: " + err.Error())
+		panic("intentscope: embedded baseline rules are invalid: " + err.Error())
 	}
 	return rs
 }
@@ -160,7 +160,7 @@ func BaselineRules() *RuleSet {
 func EnglishOnlyRules() *RuleSet {
 	rs, err := LoadRules(bytes.NewReader(englishOnlyJSON))
 	if err != nil {
-		panic("promptscope: embedded english-only rules are invalid: " + err.Error())
+		panic("intentscope: embedded english-only rules are invalid: " + err.Error())
 	}
 	return rs
 }
@@ -180,7 +180,7 @@ func BuiltinPack(name string) (*RuleSet, error) {
 	if data, ok := langPacks[name]; ok {
 		rs, err := LoadRules(bytes.NewReader(data))
 		if err != nil {
-			panic("promptscope: embedded " + name + " rules are invalid: " + err.Error())
+			panic("intentscope: embedded " + name + " rules are invalid: " + err.Error())
 		}
 		return rs, nil
 	}

@@ -1,3 +1,3 @@
-module github.com/zafrem/promptscope
+module github.com/zafrem/intentscope
 
 go 1.22

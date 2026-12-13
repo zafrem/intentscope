@@ -1,4 +1,4 @@
-"""Python bindings for the promptscope inspection engine."""
+"""Python bindings for the intentscope inspection engine."""
 
 from .engine import Engine, builtin_packs
 from .types import (
@@ -6,7 +6,7 @@ from .types import (
     InvalidRulesError,
     Match,
     OutputResult,
-    PromptscopeError,
+    IntentscopeError,
     SanitizeResult,
     ScanResult,
     Span,
@@ -18,10 +18,10 @@ __all__ = [
     "InvalidRulesError",
     "Match",
     "OutputResult",
-    "PromptscopeError",
+    "IntentscopeError",
     "SanitizeResult",
     "ScanResult",
     "Span",
     "builtin_packs",
 ]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

@@ -1,11 +1,11 @@
-NATIVE := python/src/promptscope/_native
+NATIVE := python/src/intentscope/_native
 UNAME  := $(shell uname -s)
 ifeq ($(UNAME),Darwin)
-LIB := libpromptscope.dylib
+LIB := libintentscope.dylib
 else ifneq (,$(findstring MINGW,$(UNAME)))
-LIB := promptscope.dll
+LIB := intentscope.dll
 else
-LIB := libpromptscope.so
+LIB := libintentscope.so
 endif
 
 .PHONY: test lib python-test wheel clean fuzz bench lint

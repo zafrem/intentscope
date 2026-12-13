@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/zafrem/promptscope/schema/rules.schema.json",
-  "title": "promptscope rule set",
+  "$id": "https://github.com/zafrem/intentscope/schema/rules.schema.json",
+  "title": "intentscope rule set",
   "type": "object",
   "required": ["version", "rules"],
   "additionalProperties": false,

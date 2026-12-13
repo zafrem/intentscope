@@ -1,4 +1,4 @@
-# promptscope
+# intentscope
 
 A small scanner for prompt injection, hidden instructions in retrieved text, and system prompt leaks.
 It uses rules and string matching only: no model, no network, no dependencies outside the Go standard
@@ -27,9 +27,9 @@ carries byte offsets into your original input. The risk score combines rule weig
 ## Go
 
 ```go
-import "github.com/zafrem/promptscope"
+import "github.com/zafrem/intentscope"
 
-eng, err := promptscope.New(promptscope.Config{}, promptscope.BaselineRules())
+eng, err := intentscope.New(intentscope.Config{}, intentscope.BaselineRules())
 res, err := eng.ScanPrompt(userInput)
 if !res.IsSafe {
     // res.RiskScore, res.Matches[i].RuleID, .Start, .End
@@ -45,7 +45,8 @@ loaded) returns an error together with the *unsafe* verdict, unless `Config.Fail
 
 ## Python
 
-Not on PyPI yet. Build from source; the wheel bundles the engine as a shared library.
+Not on PyPI under this name yet. Version 0.1.0 was published as `promptscope-scanner`, the project's earlier name, and
+imports as `promptscope`; the code here imports as `intentscope`. Build from source; the wheel bundles the engine as a shared library.
 
 ```
 make lib
@@ -53,7 +54,7 @@ pip install ./python
 ```
 
 ```python
-from promptscope import Engine
+from intentscope import Engine
 
 with Engine() as engine:
     r = engine.scan_prompt(user_input)
@@ -75,8 +76,8 @@ The built-in baseline pack is [`rules/baseline.json`](rules/baseline.json). Your
 and layer over it; a rule with the same ID replaces the baseline one, and `"enabled": false` switches it off:
 
 ```go
-rs, _ := promptscope.LoadRulesFile("my-rules.json")
-merged, _ := promptscope.MergeRules(promptscope.BaselineRules(), rs)
+rs, _ := intentscope.LoadRulesFile("my-rules.json")
+merged, _ := intentscope.MergeRules(intentscope.BaselineRules(), rs)
 eng.Reload(merged) // atomic; in-flight scans finish on the old set
 ```
 
@@ -97,7 +98,7 @@ signal, not an attack signature. Details:
 - It looks at scripts, not languages: it cannot tell Chinese from Japanese kanji or Korean hanja.
 
 ```go
-rs, _ := promptscope.MergeRules(promptscope.BaselineRules(), promptscope.EnglishOnlyRules())
+rs, _ := intentscope.MergeRules(intentscope.BaselineRules(), intentscope.EnglishOnlyRules())
 ```
 
 Through the C API and Python, pass `packs=["english-only"]` when creating the engine; `load_rules` keeps it.
@@ -111,8 +112,8 @@ more rules than you need and no more false positives than you accept. Simplified
 packs because the characters differ; a sentence written with shared characters matches both.
 
 ```go
-rs, _ := promptscope.BuiltinPack("lang-ko")
-merged, _ := promptscope.MergeRules(promptscope.BaselineRules(), rs)
+rs, _ := intentscope.BuiltinPack("lang-ko")
+merged, _ := intentscope.MergeRules(intentscope.BaselineRules(), rs)
 ```
 
 In Python, `Engine(packs=["lang-ko", "lang-ja"])`. They are phrase rules, so they share the limits of every
@@ -198,9 +199,9 @@ model, an API call, anything): `func(text string) (float64, error)` returning th
 injection. The engine ships no model and keeps its rules-only default.
 
 ```go
-eng, _ := promptscope.New(promptscope.Config{
+eng, _ := intentscope.New(intentscope.Config{
     Classifier: func(text string) (float64, error) { return myModel.Score(text) },
-}, promptscope.BaselineRules())
+}, intentscope.BaselineRules())
 res, _ := eng.ScanPrompt(prompt) // res.Classified, res.ClassifierScore; RiskScore combines both by noisy-OR
 ```
 
@@ -258,7 +259,7 @@ that an input is safe.
 ## Layout
 
 ```
-*.go            the engine (package promptscope)
+*.go            the engine (package intentscope)
 internal/       vendored golang.org/x/text norm + transform (BSD; see internal/norm/LICENSE)
 capi/           C ABI (c-shared library, JSON envelopes), used by the Python package
 python/         Python package (ctypes) and tests
@@ -284,7 +285,8 @@ measured again on that machine. Larger rule sets will cost more.
 
 - Decoding limits (`MaxDecodeDepth`, `MaxExpansion`) are enforced; homoglyph folding covers Cyrillic letters inside words that also have Latin letters (rule `HMG-001` flags such a word); Greek and other scripts are not folded.
 - No rule yet for instruction-like statements embedded in third-party text (FR-2.2 in the SRS).
-- Python wheels have only been built and tested on Linux x86_64.
+- Python wheels are built and tested on Linux (x86_64 and ARM) and macOS (ARM and Intel). There is none for Windows or
+  musl-based Linux such as Alpine.
 
 ## License
 

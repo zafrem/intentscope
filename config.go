@@ -1,13 +1,13 @@
-package promptscope
+package intentscope
 
 import "errors"
 
 var (
-	ErrInputTooLarge = errors.New("promptscope: input exceeds Limits.MaxInputBytes")
-	ErrInvalidRules  = errors.New("promptscope: invalid rule set")
-	ErrNoRules       = errors.New("promptscope: no rules loaded")
+	ErrInputTooLarge = errors.New("intentscope: input exceeds Limits.MaxInputBytes")
+	ErrInvalidRules  = errors.New("intentscope: invalid rule set")
+	ErrNoRules       = errors.New("intentscope: no rules loaded")
 	// ErrClassifier wraps any failure of Config.Classifier: an error, a panic, or a score outside [0, 1].
-	ErrClassifier = errors.New("promptscope: classifier failed")
+	ErrClassifier = errors.New("intentscope: classifier failed")
 )
 
 // SanitizeMode selects how SanitizeContext treats flagged chunks.

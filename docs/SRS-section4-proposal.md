@@ -17,7 +17,7 @@ Status: **draft for review**. Replaces section 4 of `SRS.md`. Resolves review it
 ## 4.1 Configuration
 
 ```go
-package promptscope
+package intentscope
 
 // Config is immutable after New.
 type Config struct {
@@ -136,9 +136,9 @@ func LoadRules(r io.Reader) (*RuleSet, error)   // parses + validates JSON per 4
 func LoadRulesFile(path string) (*RuleSet, error)
 
 var (
-    ErrInputTooLarge = errors.New("promptscope: input exceeds Limits.MaxInputBytes")
-    ErrInvalidRules  = errors.New("promptscope: invalid rule set")
-    ErrNoRules       = errors.New("promptscope: no rules loaded")
+    ErrInputTooLarge = errors.New("intentscope: input exceeds Limits.MaxInputBytes")
+    ErrInvalidRules  = errors.New("intentscope: invalid rule set")
+    ErrNoRules       = errors.New("intentscope: no rules loaded")
 )
 ```
 
@@ -185,7 +185,7 @@ Using Go's `regexp` (RE2) rules out catastrophic backtracking, which matters for
 The engine is public; the strongest detection data is not. Rules are therefore delivered as **packs**:
 
 - **Baseline pack:** a small, public rule set embedded in the Go module with `go:embed` (`rules/baseline.json`). It makes the engine useful out of the box and doubles as the reference for the schema.
-- **Private packs:** produced by `promptscope-forge`, loaded at runtime from a file or an `io.Reader`. They are never committed to this repo or embedded in the module.
+- **Private packs:** produced by `intentscope-forge`, loaded at runtime from a file or an `io.Reader`. They are never committed to this repo or embedded in the module.
 
 ```go
 func BaselineRules() *RuleSet                     // embedded public pack
@@ -203,12 +203,12 @@ Schema addition: the top-level object gains an optional `pack` string (a name su
 
 | Repo | Visibility | Contains | Published as |
 |------|------------|----------|--------------|
-| `promptscope` | public | Go engine (repo root, package `promptscope`), C API (`capi/`), Python wrapper (`python/`), schema, baseline pack, docs | Go module (`github.com/zafrem/promptscope`) and PyPI wheels |
-| `promptscope-forge` | **private** | Curated vocabulary and dictionaries, attack/benign corpora, rule-authoring and export tooling, benchmark harness | Not published. Produces private rule packs (JSON) |
+| `intentscope` | public | Go engine (repo root, package `intentscope`), C API (`capi/`), Python wrapper (`python/`), schema, baseline pack, docs | Go module (`github.com/zafrem/intentscope`) and PyPI wheels |
+| `intentscope-forge` | **private** | Curated vocabulary and dictionaries, attack/benign corpora, rule-authoring and export tooling, benchmark harness | Not published. Produces private rule packs (JSON) |
 
 - **Go:** consumers `go get` the module; the engine is pure Go and stdlib-only, apart from the vendored `norm` tables (Q1). The module root must hold `go.mod`, so the Go packages live at the repo root, not under a subdirectory.
 - **Python:** CI builds `capi/` into a shared library per platform (manylinux x86_64/aarch64, macOS x86_64/arm64, Windows x86_64), and each is packaged in a wheel that loads the library with `ctypes`/`cffi`. This avoids a Python build toolchain on the user's machine. A source distribution is not needed.
-- **Dependency direction:** forge depends on promptscope (it imports the module and uses the submodule for the schema and the engine in tests). promptscope never depends on forge.
+- **Dependency direction:** forge depends on intentscope (it imports the module and uses the submodule for the schema and the engine in tests). intentscope never depends on forge.
 - **Release flow:** forge exports a pack, then validates it against `schema/rules.schema.json` and runs the corpus through the engine; the pack is then handed to deployments, not to this repo.
 - **What is public:** the engine, the schema, the baseline pack, and the wrapper code. Anything shipped in the module or a wheel should be treated as public, including the baseline rules.
 

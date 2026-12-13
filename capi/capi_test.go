@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/zafrem/promptscope"
+	"github.com/zafrem/intentscope"
 )
 
 // The exported ps_* functions take C pointers and are exercised end to end by the Python tests; these cover
@@ -18,7 +18,7 @@ func TestBuildConfigDefaults(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%q: %v", raw, err)
 		}
-		if cfg.SanitizeMode != promptscope.ModeFilter || cfg.FailOpen || cfg.PromptThreshold != 0 {
+		if cfg.SanitizeMode != intentscope.ModeFilter || cfg.FailOpen || cfg.PromptThreshold != 0 {
 			t.Errorf("%q: %+v", raw, cfg)
 		}
 	}
@@ -32,10 +32,10 @@ func TestBuildConfigMapsEveryField(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := promptscope.Config{
+	want := intentscope.Config{
 		PromptThreshold: 0.4, ContextThreshold: 0.8, LeakThreshold: 0.9,
-		SanitizeMode: promptscope.ModeBlock, FailOpen: true, DecodeROT13: true,
-		Limits: promptscope.Limits{MaxInputBytes: 10, MaxDecodeDepth: 2, MaxExpansion: 5, MinEncodedBytes: 16},
+		SanitizeMode: intentscope.ModeBlock, FailOpen: true, DecodeROT13: true,
+		Limits: intentscope.Limits{MaxInputBytes: 10, MaxDecodeDepth: 2, MaxExpansion: 5, MinEncodedBytes: 16},
 	}
 	if !reflect.DeepEqual(cfg, want) { // Config holds a func field, so it is not comparable with !=
 		t.Errorf("got %+v\nwant %+v", cfg, want)
@@ -60,10 +60,10 @@ func TestErrCode(t *testing.T) {
 		err  error
 		want string
 	}{
-		{promptscope.ErrInputTooLarge, "input_too_large"},
-		{promptscope.ErrInvalidRules, "invalid_rules"},
-		{promptscope.ErrNoRules, "no_rules"},
-		{fmt.Errorf("wrapped: %w", promptscope.ErrInvalidRules), "invalid_rules"},
+		{intentscope.ErrInputTooLarge, "input_too_large"},
+		{intentscope.ErrInvalidRules, "invalid_rules"},
+		{intentscope.ErrNoRules, "no_rules"},
+		{fmt.Errorf("wrapped: %w", intentscope.ErrInvalidRules), "invalid_rules"},
 		{errors.New("something else"), "internal"},
 	}
 	for _, c := range cases {
@@ -74,7 +74,7 @@ func TestErrCode(t *testing.T) {
 }
 
 func TestEngineRegistry(t *testing.T) {
-	e, err := promptscope.New(promptscope.Config{}, promptscope.BaselineRules())
+	e, err := intentscope.New(intentscope.Config{}, intentscope.BaselineRules())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +109,7 @@ func TestBuildRulesPacks(t *testing.T) {
 	if with.Len() <= base.Len() {
 		t.Errorf("english-only added no rules: %d vs %d", with.Len(), base.Len())
 	}
-	if _, err := buildRules([]string{"nope"}); !errors.Is(err, promptscope.ErrInvalidRules) {
+	if _, err := buildRules([]string{"nope"}); !errors.Is(err, intentscope.ErrInvalidRules) {
 		t.Errorf("unknown pack error = %v", err)
 	}
 }

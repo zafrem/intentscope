@@ -1,4 +1,4 @@
-"""Loads the promptscope C library and wraps its JSON-envelope calls."""
+"""Loads the intentscope C library and wraps its JSON-envelope calls."""
 
 import ctypes
 import json
@@ -10,13 +10,13 @@ from typing import Any, Dict, Optional
 ABI_VERSION = 3
 
 _LIB_NAMES = {
-    "win32": ("promptscope.dll",),
-    "darwin": ("libpromptscope.dylib",),
-}.get(sys.platform, ("libpromptscope.so",))
+    "win32": ("intentscope.dll",),
+    "darwin": ("libintentscope.dylib",),
+}.get(sys.platform, ("libintentscope.so",))
 
 
 def _find_library() -> str:
-    override = os.environ.get("PROMPTSCOPE_LIB")
+    override = os.environ.get("INTENTSCOPE_LIB")
     if override:
         return override
     native = Path(__file__).resolve().parent / "_native"
@@ -25,8 +25,8 @@ def _find_library() -> str:
         if candidate.exists():
             return str(candidate)
     raise OSError(
-        "promptscope native library not found in %s. Install a platform wheel, "
-        "build it with `make lib`, or set PROMPTSCOPE_LIB." % native
+        "intentscope native library not found in %s. Install a platform wheel, "
+        "build it with `make lib`, or set INTENTSCOPE_LIB." % native
     )
 
 
@@ -54,7 +54,7 @@ def _load() -> ctypes.CDLL:
         fn.restype = restype
     if lib.ps_abi_version() != ABI_VERSION:
         raise OSError(
-            "promptscope native library has ABI %d, this package needs %d"
+            "intentscope native library has ABI %d, this package needs %d"
             % (lib.ps_abi_version(), ABI_VERSION)
         )
     return lib

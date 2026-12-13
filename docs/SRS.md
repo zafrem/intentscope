@@ -1,16 +1,16 @@
 # Software Requirements Specification (SRS)
 
-**Project Name:** promptscope-forge
+**Project Name:** intentscope-forge
 
 ## 1. Introduction
 
 ### 1.1 Purpose
 
-This document specifies the software requirements for promptscope-forge, an ultra-low-latency, zero-dependency security inspection engine implemented in Go. The engine inspects user inputs, ingested RAG contexts, and LLM responses to detect and neutralize prompt injections, jailbreak attempts, and system prompt exfiltration.
+This document specifies the software requirements for intentscope-forge, an ultra-low-latency, zero-dependency security inspection engine implemented in Go. The engine inspects user inputs, ingested RAG contexts, and LLM responses to detect and neutralize prompt injections, jailbreak attempts, and system prompt exfiltration.
 
 ### 1.2 System Scope
 
-promptscope-forge operates as a lightweight inline scanner. It deliberately excludes heavyweight LLM-as-a-judge patterns, relying instead on deterministic string matching, regex state machines, multi-pattern search algorithms (Aho-Corasick), and heuristic text analysis.
+intentscope-forge operates as a lightweight inline scanner. It deliberately excludes heavyweight LLM-as-a-judge patterns, relying instead on deterministic string matching, regex state machines, multi-pattern search algorithms (Aho-Corasick), and heuristic text analysis.
 
 ## 2. Functional Requirements
 
@@ -45,7 +45,7 @@ promptscope-forge operates as a lightweight inline scanner. It deliberately excl
 ## 4. Go Interface & Data Model Draft
 
 ```go
-package promptscope
+package intentscope
 
 // ScanResult represents the inspection verdict for input prompts.
 type ScanResult struct {

@@ -8,7 +8,7 @@ from .types import (
     InputTooLargeError,
     InvalidRulesError,
     OutputResult,
-    PromptscopeError,
+    IntentscopeError,
     SanitizeResult,
     ScanResult,
 )
@@ -26,7 +26,7 @@ def _unwrap(env: Dict[str, Any], build: Optional[Callable[[Dict[str, Any]], Any]
     result = env.get("result")
     if build and result is not None:
         result = build(result)
-    cls = _ERRORS.get(env.get("error", ""), PromptscopeError)
+    cls = _ERRORS.get(env.get("error", ""), IntentscopeError)
     raise cls(env.get("error", "internal"), env.get("message", ""), result)
 
 
@@ -58,19 +58,19 @@ class Engine:
     An Engine is safe to share between threads; the native calls release the
     GIL. Use it as a context manager or call :meth:`close` to free it early.
 
-    Scan methods raise :class:`PromptscopeError` when the engine reports an
+    Scan methods raise :class:`IntentscopeError` when the engine reports an
     error (for example ``input_too_large``). The exception's ``result`` holds
     the engine's verdict, which is the *unsafe* one unless ``fail_open=True``.
 
     ``packs`` names optional built-in rule packs layered over the baseline; :func:`builtin_packs` lists them. Without
     it only the baseline runs. ``"english-only"`` is a language policy (it flags Hangul, kana and Han characters);
-    the others add detection rules. An unknown name raises :class:`PromptscopeError` (``invalid_argument``).
+    the others add detection rules. An unknown name raises :class:`IntentscopeError` (``invalid_argument``).
 
     ``classifier`` is an optional second stage: a function taking the (normalized) text and returning the
     probability in [0, 1] that it is an injection. It runs in :meth:`scan_prompt` on prompts the rules did not
     flag, and in :meth:`sanitize_context` on the text the rules left behind; it can add risk but never lower it.
     It is called from native threads, possibly concurrently, so it must be thread-safe and should return
-    quickly. An exception, or a value outside [0, 1], fails closed: the scan raises :class:`PromptscopeError`
+    quickly. An exception, or a value outside [0, 1], fails closed: the scan raises :class:`IntentscopeError`
     (``classifier_failed``) whose ``result`` is the unsafe verdict, unless ``fail_open=True``.
     """
 
@@ -142,7 +142,7 @@ class Engine:
 
     def _h(self) -> int:
         if not self._handle:
-            raise PromptscopeError("invalid_handle", "engine is closed")
+            raise IntentscopeError("invalid_handle", "engine is closed")
         return self._handle
 
     # -- scanning ----------------------------------------------------------

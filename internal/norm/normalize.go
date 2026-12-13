@@ -12,7 +12,7 @@ package norm
 import (
 	"unicode/utf8"
 
-	"github.com/zafrem/promptscope/internal/transform"
+	"github.com/zafrem/intentscope/internal/transform"
 )
 
 // A Form denotes a canonical representation of Unicode code points.

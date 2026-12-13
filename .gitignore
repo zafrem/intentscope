@@ -1,4 +1,4 @@
-python/src/promptscope/_native/
+python/src/intentscope/_native/
 python/dist/
 python/build/
 python/src/*.egg-info/

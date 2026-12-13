@@ -1,4 +1,4 @@
-package promptscope
+package intentscope
 
 // Category classifies what a rule detects.
 type Category string

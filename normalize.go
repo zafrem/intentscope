@@ -1,4 +1,4 @@
-package promptscope
+package intentscope
 
 import (
 	"sort"
@@ -6,7 +6,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/zafrem/promptscope/internal/norm"
+	"github.com/zafrem/intentscope/internal/norm"
 )
 
 // piece maps the output range [outStart, outEnd) of a transform to the input

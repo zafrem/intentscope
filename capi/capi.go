@@ -1,6 +1,6 @@
-// Command capi builds the C ABI of promptscope:
+// Command capi builds the C ABI of intentscope:
 //
-//	go build -buildmode=c-shared -o libpromptscope.so ./capi
+//	go build -buildmode=c-shared -o libintentscope.so ./capi
 //
 // Every function that returns a char* returns a JSON envelope the caller must
 // release with ps_free:
@@ -13,7 +13,7 @@
 // invalid_rules, no_rules, invalid_handle, invalid_argument, internal.
 //
 // ps_engine_new_with_classifier additionally takes a C callback that scores text for the engine's optional
-// second stage (promptscope.Config.Classifier):
+// second stage (intentscope.Config.Classifier):
 //
 //	double classify(const char *text, size_t len, int *err);
 //
@@ -46,7 +46,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/zafrem/promptscope"
+	"github.com/zafrem/intentscope"
 )
 
 // 2 added ps_engine_new_with_classifier and the classified/classifier_score result fields; 3 added ps_builtin_packs.
@@ -54,7 +54,7 @@ const abiVersion = 3
 
 var (
 	mu      sync.RWMutex
-	engines = map[uint64]promptscope.Engine{}
+	engines = map[uint64]intentscope.Engine{}
 	packs   = map[uint64][]string{} // built-in packs layered over the baseline, per engine
 	next    uint64
 )
@@ -102,13 +102,13 @@ func fail(code string, err error, result any) *C.char {
 
 func errCode(err error) string {
 	switch {
-	case errors.Is(err, promptscope.ErrInputTooLarge):
+	case errors.Is(err, intentscope.ErrInputTooLarge):
 		return "input_too_large"
-	case errors.Is(err, promptscope.ErrInvalidRules):
+	case errors.Is(err, intentscope.ErrInvalidRules):
 		return "invalid_rules"
-	case errors.Is(err, promptscope.ErrNoRules):
+	case errors.Is(err, intentscope.ErrNoRules):
 		return "no_rules"
-	case errors.Is(err, promptscope.ErrClassifier):
+	case errors.Is(err, intentscope.ErrClassifier):
 		return "classifier_failed"
 	}
 	return "internal"
@@ -128,9 +128,9 @@ func goString(p *C.char, n C.size_t) string {
 	return C.GoStringN(p, C.int(n))
 }
 
-func lookup(h C.uint64_t) (promptscope.Engine, bool) { return get(uint64(h)) }
+func lookup(h C.uint64_t) (intentscope.Engine, bool) { return get(uint64(h)) }
 
-func get(h uint64) (promptscope.Engine, bool) {
+func get(h uint64) (intentscope.Engine, bool) {
 	mu.RLock()
 	defer mu.RUnlock()
 	e, ok := engines[h]
@@ -157,30 +157,30 @@ func decodeConfig(raw string) (configJSON, error) {
 }
 
 // buildRules returns the baseline pack with the named built-in packs merged on top, in order.
-func buildRules(names []string) (*promptscope.RuleSet, error) {
-	sets := []*promptscope.RuleSet{promptscope.BaselineRules()}
+func buildRules(names []string) (*intentscope.RuleSet, error) {
+	sets := []*intentscope.RuleSet{intentscope.BaselineRules()}
 	for _, n := range names {
-		rs, err := promptscope.BuiltinPack(n)
+		rs, err := intentscope.BuiltinPack(n)
 		if err != nil {
 			return nil, err
 		}
 		sets = append(sets, rs)
 	}
-	return promptscope.MergeRules(sets...)
+	return intentscope.MergeRules(sets...)
 }
 
-func buildConfig(raw string) (promptscope.Config, error) {
+func buildConfig(raw string) (intentscope.Config, error) {
 	c, err := decodeConfig(raw)
 	if err != nil {
-		return promptscope.Config{}, err
+		return intentscope.Config{}, err
 	}
-	cfg := promptscope.Config{
+	cfg := intentscope.Config{
 		PromptThreshold:  c.PromptThreshold,
 		ContextThreshold: c.ContextThreshold,
 		LeakThreshold:    c.LeakThreshold,
 		FailOpen:         c.FailOpen,
 		DecodeROT13:      c.DecodeROT13,
-		Limits: promptscope.Limits{
+		Limits: intentscope.Limits{
 			MaxInputBytes:   c.Limits.MaxInputBytes,
 			MaxDecodeDepth:  c.Limits.MaxDecodeDepth,
 			MaxExpansion:    c.Limits.MaxExpansion,
@@ -189,9 +189,9 @@ func buildConfig(raw string) (promptscope.Config, error) {
 	}
 	switch c.SanitizeMode {
 	case "", "filter":
-		cfg.SanitizeMode = promptscope.ModeFilter
+		cfg.SanitizeMode = intentscope.ModeFilter
 	case "block":
-		cfg.SanitizeMode = promptscope.ModeBlock
+		cfg.SanitizeMode = intentscope.ModeBlock
 	default:
 		return cfg, fmt.Errorf("unknown sanitize_mode %q", c.SanitizeMode)
 	}
@@ -206,7 +206,7 @@ func ps_abi_version() C.int { return abiVersion }
 //export ps_builtin_packs
 func ps_builtin_packs() (out *C.char) {
 	defer guard(&out)
-	return ok(map[string][]string{"packs": promptscope.BuiltinPackNames})
+	return ok(map[string][]string{"packs": intentscope.BuiltinPackNames})
 }
 
 // ps_engine_new creates an engine with the embedded baseline rules plus any built-in packs named in config.
@@ -230,9 +230,9 @@ func ps_engine_new_with_classifier(config *C.char, configLen C.size_t, classifie
 	return newEngine(config, configLen, wrapClassifier(C.ps_classifier_fn(classifier)))
 }
 
-// wrapClassifier adapts a C callback to promptscope.Classifier. The text is copied into C memory for the call, so
+// wrapClassifier adapts a C callback to intentscope.Classifier. The text is copied into C memory for the call, so
 // the callback never sees Go memory and cannot keep a pointer into it.
-func wrapClassifier(fn C.ps_classifier_fn) promptscope.Classifier {
+func wrapClassifier(fn C.ps_classifier_fn) intentscope.Classifier {
 	return func(text string) (float64, error) {
 		cs := C.CString(text) // keeps embedded NULs; the length is passed separately
 		defer C.free(unsafe.Pointer(cs))
@@ -245,7 +245,7 @@ func wrapClassifier(fn C.ps_classifier_fn) promptscope.Classifier {
 	}
 }
 
-func newEngine(config *C.char, configLen C.size_t, cls promptscope.Classifier) *C.char {
+func newEngine(config *C.char, configLen C.size_t, cls intentscope.Classifier) *C.char {
 	raw := goString(config, configLen)
 	cfg, err := buildConfig(raw)
 	if err != nil {
@@ -257,7 +257,7 @@ func newEngine(config *C.char, configLen C.size_t, cls promptscope.Classifier) *
 	if err != nil {
 		return fail("invalid_argument", err, nil)
 	}
-	e, err := promptscope.New(cfg, rules)
+	e, err := intentscope.New(cfg, rules)
 	if err != nil {
 		return fail(errCode(err), err, nil)
 	}
@@ -285,7 +285,7 @@ func ps_load_rules(h C.uint64_t, rules *C.char, rulesLen C.size_t, merge C.int) 
 	if !found {
 		return fail("invalid_handle", nil, nil)
 	}
-	rs, err := promptscope.LoadRules(bytes.NewReader([]byte(goString(rules, rulesLen))))
+	rs, err := intentscope.LoadRules(bytes.NewReader([]byte(goString(rules, rulesLen))))
 	if err != nil {
 		return fail(errCode(err), err, nil)
 	}
@@ -296,7 +296,7 @@ func ps_load_rules(h C.uint64_t, rules *C.char, rulesLen C.size_t, merge C.int) 
 		if err != nil {
 			return fail(errCode(err), err, nil)
 		}
-		if rs, err = promptscope.MergeRules(base, rs); err != nil {
+		if rs, err = intentscope.MergeRules(base, rs); err != nil {
 			return fail(errCode(err), err, nil)
 		}
 	}

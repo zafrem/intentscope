@@ -1,4 +1,4 @@
-"""Result types returned by :class:`promptscope.Engine`."""
+"""Result types returned by :class:`intentscope.Engine`."""
 
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
@@ -95,7 +95,7 @@ class OutputResult:
         )
 
 
-class PromptscopeError(Exception):
+class IntentscopeError(Exception):
     """Raised when the engine reports an error.
 
     ``code`` is one of ``input_too_large``, ``invalid_rules``, ``no_rules``,
@@ -111,9 +111,9 @@ class PromptscopeError(Exception):
         self.result = result
 
 
-class InputTooLargeError(PromptscopeError):
+class InputTooLargeError(IntentscopeError):
     pass
 
 
-class InvalidRulesError(PromptscopeError):
+class InvalidRulesError(IntentscopeError):
     pass

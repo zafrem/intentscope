@@ -1,5 +1,5 @@
 //go:build race
 
-package promptscope
+package intentscope
 
 const raceEnabled = true
