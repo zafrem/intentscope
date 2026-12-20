@@ -4,7 +4,7 @@ A small scanner for prompt injection, hidden instructions in retrieved text, and
 It uses rules and string matching only: no model, no network, no dependencies outside the Go standard
 library. It reports a score and where the matches are; your code decides what to do.
 
-Written in Go, with Python bindings. Showcase: <http://intentscope.codeforlife.dev/>
+Written in Go, with Python bindings. Showcase: <https://intentscope.codeforlife.dev/>
 
 > **Status: early draft (v0.1.0).** The built-in pack has seven example rules, not a vetted list. No detection
 > rate has been measured, and rule weights and thresholds are provisional. Licensed under [Apache 2.0](LICENSE).
@@ -325,3 +325,7 @@ measured again on that machine. Larger rule sets will cost more.
 Apache License 2.0; see [`LICENSE`](LICENSE). The copies of `golang.org/x/text` packages under `internal/` keep their own
 BSD-style license (`internal/norm/LICENSE`, `internal/transform/LICENSE`), and the Python wheel carries it as
 `LICENSE-THIRD-PARTY` because the shared library includes that code and the Go runtime.
+
+---
+
+References: [Prompt Injection Defense](https://codeforlife.dev/the-ai-shield-1-prompt-injection-defense-design/) ([KO](https://codeforlife.dev/the-ai-shield-%ed%94%84%eb%a1%ac%ed%94%84%ed%8a%b8-%ec%9d%b8%ec%a0%9d%ec%85%98-%eb%b0%a9%ec%96%b4-%ec%84%a4%ea%b3%84/)) · [7 Attack Scenarios](https://codeforlife.dev/prompt-injections-7-scenarios/) ([KO](https://codeforlife.dev/%ed%83%88%ec%98%a5%ea%b3%bc-%ed%94%84%eb%a1%ac%ed%94%84%ed%8a%b8-%ec%a3%bc%ec%9e%85%ec%9d%98-%ec%a7%84%ed%99%94-ai-%ea%b0%80%eb%93%9c%eb%a0%88%ec%9d%bc%ec%9d%84-%eb%ac%b4%eb%a0%a5%ed%99%94%ed%95%98/)) · [codeforlife.dev](https://codeforlife.dev/)
