@@ -45,6 +45,12 @@ type Config struct {
 	// tricks handled by the engine (letters separated by spaces, digits standing in for letters) are always on.
 	DecodeROT13 bool
 
+	// NormalizeOutput applies the normalization and bounded decoding stages inside ScanOutput before running
+	// output rules, canary checks, and system-prompt overlap checks. This catches obfuscated leaks (zero-width
+	// characters, full-width NFKC, mixed-script homoglyphs, or Base64/hex-encoded canaries and prompts). Off by
+	// default to preserve legacy behavior.
+	NormalizeOutput bool
+
 	// FailOpen makes a scan that returns an error report the safe verdict.
 	// By default the verdict returned alongside an error is the unsafe one.
 	FailOpen bool

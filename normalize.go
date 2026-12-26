@@ -80,13 +80,21 @@ func isInvisible(r rune) bool {
 // stripInvisible removes invisible characters. The returned map is nil when
 // nothing changed.
 func stripInvisible(s string) (string, offsetMap) {
+	out, m, _ := stripInvisibleCount(s)
+	return out, m
+}
+
+// stripInvisibleCount removes invisible characters and returns the count of
+// removed runes. The returned map is nil when nothing changed.
+func stripInvisibleCount(s string) (string, offsetMap, int) {
 	first := strings.IndexFunc(s, isInvisible)
 	if first < 0 {
-		return s, nil
+		return s, nil, 0
 	}
 	var b strings.Builder
 	b.Grow(len(s))
 	var m offsetMap
+	stripped := 0
 	runStart := 0 // start of the current kept run, in input bytes
 	flush := func(end int) {
 		if end > runStart {
@@ -99,10 +107,11 @@ func stripInvisible(s string) (string, offsetMap) {
 		if isInvisible(r) {
 			flush(i)
 			runStart = i + utf8.RuneLen(r)
+			stripped++
 		}
 	}
 	flush(len(s))
-	return b.String(), m
+	return b.String(), m, stripped
 }
 
 // foldNFKC applies Unicode normalization form NFKC. It works one normalization
@@ -246,8 +255,9 @@ type normalized struct {
 	maps []offsetMap // applied in order; resolved in reverse
 	// preFold is the text before look-alike letters were folded; the last map in maps is the fold when
 	// folded is set.
-	preFold string
-	folded  bool
+	preFold       string
+	folded        bool
+	strippedCount int
 }
 
 // normalize runs the stage: strip invisibles, NFKC, then fold look-alike
@@ -258,7 +268,7 @@ func normalize(s string) normalized {
 		return n
 	}
 	var m offsetMap
-	n.text, m = stripInvisible(n.text)
+	n.text, m, n.strippedCount = stripInvisibleCount(n.text)
 	if m != nil {
 		n.maps = append(n.maps, m)
 	}

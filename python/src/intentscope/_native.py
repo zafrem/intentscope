@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-ABI_VERSION = 3
+ABI_VERSION = 4
 
 _LIB_NAMES = {
     "win32": ("intentscope.dll",),
@@ -43,6 +43,7 @@ def _load() -> ctypes.CDLL:
         "ps_rules_version": ([u64], vp),
         "ps_register_prompt": ([u64, vp, sz, vp, sz], vp),
         "ps_register_canary": ([u64, vp, sz, vp, sz], vp),
+        "ps_preprocess": ([u64, vp, sz], vp),
         "ps_scan_prompt": ([u64, vp, sz], vp),
         "ps_sanitize_context": ([u64, vp, sz], vp),
         "ps_scan_output": ([u64, vp, sz], vp),

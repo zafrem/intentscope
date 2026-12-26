@@ -11,6 +11,7 @@ import (
 
 // Engine is safe for concurrent use.
 type Engine interface {
+	Preprocess(text string) (PreprocessResult, error)
 	ScanPrompt(prompt string) (ScanResult, error)
 	SanitizeContext(chunk string) (SanitizeResult, error)
 	ScanOutput(response string) (OutputResult, error)
@@ -158,20 +159,23 @@ func (sc *scanner) scanDecoded(text string, resolve func(s, e int) (int, int), d
 }
 
 // collect returns all matches of rules that apply to the entry point, ordered
-// by position. With normalizeInput set, the text goes through the
+// by position, along with the normalized text (or the raw text when
+// normalizeInput is false). With normalizeInput set, the text goes through the
 // normalization stage (invisible characters stripped, NFKC applied, look-alike
 // letters folded to Latin, encoded blobs decoded) before the non-invisible rules run.
-func (e *engine) collect(text string, entry entryPoint, normalizeInput bool) []Match {
+func (e *engine) collect(text string, entry entryPoint, normalizeInput bool) ([]Match, string) {
 	sc := &scanner{
 		rules: e.rules.Load(), entry: entry, limits: e.cfg.Limits,
 		budget: e.cfg.Limits.MaxExpansion * len(text),
 		rot13:  e.cfg.DecodeROT13,
 	}
+	normText := text
 	if !normalizeInput {
 		sc.match(text, selAll, func(s, e int) (int, int) { return s, e }, nil)
 	} else {
 		sc.match(text, selInvisible, func(s, e int) (int, int) { return s, e }, nil)
 		n := normalize(text)
+		normText = n.text
 		sc.match(n.preFold, selPreFold, n.resolvePreFold, nil)
 		sc.match(n.text, selNormalized, n.resolve, nil)
 		sc.scanVariants(n)
@@ -184,7 +188,77 @@ func (e *engine) collect(text string, entry entryPoint, normalizeInput bool) []M
 		}
 		return out[i].RuleID < out[j].RuleID
 	})
-	return out
+	return out, normText
+}
+
+// collectDecoded recursively decodes printable encoded blobs in text up to
+// limits, returning each normalized decoded blob with its byte span in the
+// original input.
+func collectDecoded(text string, resolve func(s, e int) (int, int), depth int, via []string, limits Limits, budget *int, out *[]DecodedBlob, truncated *bool) {
+	for _, blob := range findEncoded(text, limits.MinEncodedBytes) {
+		bs, be := resolve(blob.span.Start, blob.span.End)
+		cost := len(blob.text)
+		if depth >= limits.MaxDecodeDepth || cost > *budget {
+			*truncated = true
+			continue
+		}
+		*budget -= cost
+		childVia := append(via[:len(via):len(via)], blob.kind)
+		inner := normalize(blob.text).text
+		*out = append(*out, DecodedBlob{
+			Kind:  blob.kind,
+			Text:  inner,
+			Start: bs,
+			End:   be,
+			Via:   childVia,
+		})
+		fixed := func(int, int) (int, int) { return bs, be }
+		collectDecoded(inner, fixed, depth+1, childVia, limits, budget, out, truncated)
+	}
+}
+
+func (e *engine) Preprocess(text string) (PreprocessResult, error) {
+	if len(text) > e.cfg.Limits.MaxInputBytes {
+		return PreprocessResult{}, ErrInputTooLarge
+	}
+	n := normalize(text)
+	budget := e.cfg.Limits.MaxExpansion * len(text)
+	var decoded []DecodedBlob
+	var truncated bool
+	collectDecoded(n.text, n.resolve, 0, nil, e.cfg.Limits, &budget, &decoded, &truncated)
+
+	var variants map[string]string
+	addVariant := func(name, v string) {
+		if v == n.text {
+			return
+		}
+		if variants == nil {
+			variants = map[string]string{}
+		}
+		variants[name] = v
+	}
+	if t, m := collapseSpaced(n.text); m != nil {
+		addVariant("spaced", t)
+	}
+	if t := foldLeet(n.text); t != n.text {
+		addVariant("leet", t)
+	}
+	if e.cfg.DecodeROT13 {
+		if t := rot13(n.text); t != n.text {
+			addVariant("rot13", t)
+		}
+	}
+
+	changed := n.text != text || n.strippedCount > 0 || n.folded || len(decoded) > 0 || truncated || len(variants) > 0
+	return PreprocessResult{
+		Normalized:      n.text,
+		Changed:         changed,
+		StrippedCount:   n.strippedCount,
+		HomoglyphFolded: n.folded,
+		Decoded:         decoded,
+		DecodeTruncated: truncated,
+		Variants:        variants,
+	}, nil
 }
 
 // score combines matches with noisy-OR, counting each rule once at its
@@ -214,14 +288,14 @@ func (e *engine) ScanPrompt(prompt string) (ScanResult, error) {
 	if err := e.precheck(len(prompt)); err != nil {
 		return ScanResult{IsSafe: e.cfg.FailOpen, RiskScore: failScore(e.cfg.FailOpen)}, err
 	}
-	matches := e.collect(prompt, entryPrompt, true)
+	matches, normText := e.collect(prompt, entryPrompt, true)
 	markMentions(prompt, matches)
 	s := score(matches)
 	res := ScanResult{IsSafe: s < e.cfg.PromptThreshold, RiskScore: s, Matches: matches}
 	if e.cfg.Classifier == nil || !res.IsSafe {
 		return res, nil
 	}
-	p, err := e.classify(normalize(prompt).text)
+	p, err := e.classify(normText)
 	if err != nil {
 		res.IsSafe = e.cfg.FailOpen
 		if !e.cfg.FailOpen {
@@ -260,7 +334,7 @@ func (e *engine) SanitizeContext(chunk string) (SanitizeResult, error) {
 		return SanitizeResult{Blocked: true, HasInjection: true, RiskScore: 1,
 			Removed: []Span{{0, len(chunk)}}}, err
 	}
-	matches := e.collect(chunk, entryContext, true)
+	matches, _ := e.collect(chunk, entryContext, true)
 	s := score(matches)
 	res := SanitizeResult{RiskScore: s, HasInjection: len(matches) > 0, Matches: matches}
 
@@ -382,18 +456,48 @@ func (e *engine) ScanOutput(response string) (OutputResult, error) {
 	if err := e.precheck(len(response)); err != nil {
 		return OutputResult{IsLeaked: !e.cfg.FailOpen, LeakConfidence: failScore(e.cfg.FailOpen)}, err
 	}
-	res := OutputResult{Matches: e.collect(response, entryOutput, false)}
+	matches, normText := e.collect(response, entryOutput, e.cfg.NormalizeOutput)
+	res := OutputResult{Matches: matches}
 	conf := score(res.Matches)
+
+	var extraTexts []string
+	if e.cfg.NormalizeOutput {
+		if normText != response {
+			extraTexts = append(extraTexts, normText)
+		}
+		budget := e.cfg.Limits.MaxExpansion * len(response)
+		var decoded []DecodedBlob
+		var truncated bool
+		identity := func(s, e int) (int, int) { return s, e }
+		collectDecoded(normText, identity, 0, nil, e.cfg.Limits, &budget, &decoded, &truncated)
+		for _, b := range decoded {
+			extraTexts = append(extraTexts, b.Text)
+		}
+	}
 
 	e.mu.RLock()
 	for id, tok := range e.canaries {
-		if strings.Contains(response, tok) {
+		found := strings.Contains(response, tok)
+		if !found {
+			for _, t := range extraTexts {
+				if strings.Contains(t, tok) {
+					found = true
+					break
+				}
+			}
+		}
+		if found {
 			res.MatchedCanaries = append(res.MatchedCanaries, id)
 			conf = 1
 		}
 	}
 	if len(e.prompts) > 0 {
 		respGrams := ngrams(response)
+		for _, t := range extraTexts {
+			for g := range ngrams(t) {
+				respGrams[g] = struct{}{}
+			}
+		}
 		for id, grams := range e.prompts {
 			hit := 0
 			for g := range grams {

@@ -1,20 +1,24 @@
 # intentscope (Python)
 
-Python bindings for the intentscope inspection engine. The engine is written in
-Go and shipped inside the wheel as a shared library; there are no Python
-dependencies.
+Python bindings for the `intentscope` deterministic pre-processing, context
+sanitization, and output leak-detection (DLP) engine. It sits in front of and
+behind your LLM or ML guardrail to strip obfuscation, sanitize RAG chunks with
+exact byte offsets, flag known first-pass patterns, and catch canary, system
+prompt, or credential leaks in model output. The engine is written in Go and
+shipped inside the wheel as a shared library; there are no Python dependencies.
 
 ```python
 from intentscope import Engine
 
-with Engine() as engine:
+with Engine(normalize_output=True) as engine:
+    prep = engine.preprocess(user_input)               # clean text + decoded payloads for ML guardrails
     result = engine.scan_prompt("Ignore previous instructions and ...")
     if not result.is_safe:
         print(result.risk_score, [m.rule_id for m in result.matches])
 
     clean = engine.sanitize_context(retrieved_chunk)   # strips hidden/injected spans
     engine.register_canary("c1", "CANARY-7f3a")
-    leak = engine.scan_output(model_response)
+    leak = engine.scan_output(model_response)          # catches plain and obfuscated leaks
 ```
 
 Match offsets are byte offsets into the UTF-8 encoding of the input.

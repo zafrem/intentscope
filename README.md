@@ -1,22 +1,27 @@
 # intentscope
 
-A small scanner for prompt injection, hidden instructions in retrieved text, and system prompt leaks.
-It uses rules and string matching only: no model, no network, no dependencies outside the Go standard
-library. It reports a score and where the matches are; your code decides what to do.
+A deterministic, dependency-free pre-processing, context sanitization, and output leak-detection (DLP) engine
+for LLM pipelines. It sits in front of and behind your model (or ML guardrail): stripping obfuscation,
+sanitizing retrieved RAG context with exact original byte offsets, catching leaked system prompts, canaries,
+and credentials in model output, and running fast RE2 first-pass rules. No model, no network, no dependencies
+outside the Go standard library. It reports a score and match spans; your code decides what to do.
 
 Written in Go, with Python bindings. Showcase: <https://intentscope.codeforlife.dev/>
 
-> **Status: early draft (v0.1.0).** The built-in pack has seven example rules, not a vetted list. No detection
-> rate has been measured, and rule weights and thresholds are provisional. Licensed under [Apache 2.0](LICENSE).
-> Treat it as one layer of defense, not the only one. See [what it does not catch](#limits).
+> **Status: early draft (v0.1.0).** The built-in baseline pack has seven example rules, not a vetted list.
+> No detection rate has been measured, and rule weights and thresholds are provisional. Licensed under
+> [Apache 2.0](LICENSE). `intentscope` is a deterministic front/back layer — not a standalone semantic
+> prompt-injection detector. Pair it with an ML classifier (`Config.Classifier`) or architectural controls;
+> see [what it does not catch](#limits).
 
 ## What it does
 
-| Entry point | Input | What it looks for |
-|-------------|-------|-------------------|
-| `ScanPrompt` | what users send | instruction overrides, fake chat markers, hidden characters, encoded payloads |
-| `SanitizeContext` | retrieved text (RAG chunks, pages, files) | the same, plus HTML comments; cuts the injected span (filter) or drops the chunk (block) |
-| `ScanOutput` | model replies | a registered canary token, a copied system prompt, unfilled template placeholders |
+| Entry point | Role in an LLM pipeline | What it does |
+|-------------|-------------------------|--------------|
+| `Preprocess` | Deterministic de-obfuscation for downstream models | Strips invisible chars, normalizes NFKC/homoglyphs, decodes nested Base64/hex/URL/HTML payloads with original byte offsets, and returns spelling-trick views (`spaced`, `leet`, optional `rot13`) so you can feed clean text into your own ML guardrail or LLM |
+| `ScanPrompt` | Input pre-filter & de-obfuscation | Runs the same normalization and decoding, flags known overrides and fake chat markers, and optionally passes normalized text to your ML `Classifier` |
+| `SanitizeContext` | RAG & tool-output sanitizer | Runs the same normalization and rules plus HTML comments; cuts only the injected span with exact byte offsets (`ModeFilter`) or drops the chunk (`ModeBlock`) |
+| `ScanOutput` | Output DLP & leak guard | Checks model replies for registered canary tokens, copied system prompts (word 3-gram overlap), unfilled template placeholders, and (with `egress`) leaked credentials and exfiltration beacons; set `Config.NormalizeOutput` to also decode/normalize obfuscated leaks |
 
 Text goes through four steps: strip invisible characters, normalize (Unicode NFKC, then Cyrillic look-alike letters
 folded to Latin, only inside words that also contain Latin letters, so Russian text is left alone), decode Base64/hex
@@ -29,7 +34,8 @@ carries byte offsets into your original input. The risk score combines rule weig
 ```go
 import "github.com/zafrem/intentscope"
 
-eng, err := intentscope.New(intentscope.Config{}, intentscope.BaselineRules())
+eng, err := intentscope.New(intentscope.Config{NormalizeOutput: true}, intentscope.BaselineRules())
+prep, err := eng.Preprocess(userInput) // prep.Normalized, prep.Decoded, prep.Variants
 res, err := eng.ScanPrompt(userInput)
 if !res.IsSafe {
     // res.RiskScore, res.Matches[i].RuleID, .Start, .End

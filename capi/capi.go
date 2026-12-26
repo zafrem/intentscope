@@ -49,8 +49,9 @@ import (
 	"github.com/zafrem/intentscope"
 )
 
-// 2 added ps_engine_new_with_classifier and the classified/classifier_score result fields; 3 added ps_builtin_packs.
-const abiVersion = 3
+// 2 added ps_engine_new_with_classifier and the classified/classifier_score result fields; 3 added ps_builtin_packs;
+// 4 added ps_preprocess and config.normalize_output.
+const abiVersion = 4
 
 var (
 	mu      sync.RWMutex
@@ -66,6 +67,7 @@ type configJSON struct {
 	SanitizeMode     string   `json:"sanitize_mode"` // "filter" (default) or "block"
 	FailOpen         bool     `json:"fail_open"`
 	DecodeROT13      bool     `json:"decode_rot13"`
+	NormalizeOutput  bool     `json:"normalize_output"`
 	Packs            []string `json:"packs"` // built-in packs on top of the baseline, e.g. "english-only"
 	Limits           struct {
 		MaxInputBytes   int `json:"max_input_bytes"`
@@ -180,6 +182,7 @@ func buildConfig(raw string) (intentscope.Config, error) {
 		LeakThreshold:    c.LeakThreshold,
 		FailOpen:         c.FailOpen,
 		DecodeROT13:      c.DecodeROT13,
+		NormalizeOutput:  c.NormalizeOutput,
 		Limits: intentscope.Limits{
 			MaxInputBytes:   c.Limits.MaxInputBytes,
 			MaxDecodeDepth:  c.Limits.MaxDecodeDepth,
@@ -340,6 +343,20 @@ func ps_register_canary(h C.uint64_t, id *C.char, idLen C.size_t, token *C.char,
 		return fail("invalid_argument", errors.New("canary token is empty"), nil)
 	}
 	return ok(nil)
+}
+
+//export ps_preprocess
+func ps_preprocess(h C.uint64_t, text *C.char, n C.size_t) (out *C.char) {
+	defer guard(&out)
+	e, found := lookup(h)
+	if !found {
+		return fail("invalid_handle", nil, nil)
+	}
+	res, err := e.Preprocess(goString(text, n))
+	if err != nil {
+		return fail(errCode(err), err, res)
+	}
+	return ok(res)
 }
 
 //export ps_scan_prompt

@@ -83,3 +83,27 @@ type OutputResult struct {
 	MatchedCanaries []string `json:"matched_canaries,omitempty"` // canary IDs, never token values
 	Matches         []Match  `json:"matches,omitempty"`
 }
+
+// DecodedBlob is one printable payload decoded from an obfuscated span in the input.
+// Start and End are byte offsets of the encoded span in the original input.
+type DecodedBlob struct {
+	Kind  string   `json:"kind"`          // "base64", "hex", "hex-escape", "percent", or "html-entity"
+	Text  string   `json:"text"`          // normalized decoded text
+	Start int      `json:"start"`         // byte offset in original input
+	End   int      `json:"end"`           // byte offset in original input
+	Via   []string `json:"via,omitempty"` // encoding chain, e.g. ["base64", "hex"]
+}
+
+// PreprocessResult is returned by Engine.Preprocess. It exposes the engine's
+// deterministic de-obfuscation pipeline (invisible stripping, NFKC, mixed-script
+// homoglyph folding, bounded decoding, and spelling-trick views) so callers can
+// feed clean text and decoded payloads into downstream ML guardrails or LLMs.
+type PreprocessResult struct {
+	Normalized      string            `json:"normalized"`
+	Changed         bool              `json:"changed"`
+	StrippedCount   int               `json:"stripped_count,omitempty"`
+	HomoglyphFolded bool              `json:"homoglyph_folded,omitempty"`
+	Decoded         []DecodedBlob     `json:"decoded,omitempty"`
+	DecodeTruncated bool              `json:"decode_truncated,omitempty"`
+	Variants        map[string]string `json:"variants,omitempty"`
+}

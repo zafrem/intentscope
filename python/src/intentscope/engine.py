@@ -5,10 +5,12 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Union
 
 from . import _native
 from .types import (
+    DecodedBlob,
     InputTooLargeError,
     InvalidRulesError,
     OutputResult,
     IntentscopeError,
+    PreprocessResult,
     SanitizeResult,
     ScanResult,
 )
@@ -83,6 +85,7 @@ class Engine:
         sanitize_mode: str = "filter",
         fail_open: bool = False,
         decode_rot13: bool = False,
+        normalize_output: bool = False,
         packs: Sequence[str] = (),
         max_input_bytes: Optional[int] = None,
         max_decode_depth: Optional[int] = None,
@@ -103,6 +106,7 @@ class Engine:
             "sanitize_mode": sanitize_mode,
             "fail_open": fail_open,
             "decode_rot13": decode_rot13,
+            "normalize_output": normalize_output,
             "packs": list(packs),
             "limits": {k: v for k, v in limits.items() if v is not None},
         }
@@ -146,6 +150,12 @@ class Engine:
         return self._handle
 
     # -- scanning ----------------------------------------------------------
+
+    def preprocess(self, text: str) -> PreprocessResult:
+        """Run deterministic de-obfuscation (strip invisibles, NFKC, homoglyph folding,
+        bounded decoding, and spelling-trick views) and return the clean text and decoded
+        payloads for downstream ML guardrails or LLMs."""
+        return _unwrap(_native.call("ps_preprocess", self._h(), text), PreprocessResult._from)
 
     def scan_prompt(self, prompt: str) -> ScanResult:
         return _unwrap(_native.call("ps_scan_prompt", self._h(), prompt), ScanResult._from)
